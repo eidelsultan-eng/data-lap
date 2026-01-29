@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contract Management - DataLab.M.S Pro</title>
+    <link rel="icon" href="images/datalab_icon3.jpg" type="image/x-icon">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-database-compat.js"></script>
+
+    <script src="firebase_config.js"></script>
+    <script src="permissions.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --background-color: #f8fafc;
+            --card-background: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-main);
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #ffffff;
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 16px;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 4px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.2s;
+            gap: 12px;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: #f1f5f9;
+            color: var(--primary-color);
+        }
+
+        .sidebar-menu li.active a {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 32px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .page-title h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Grid Layout */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 24px;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-background);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: transparent;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 24px;
+            flex: 1;
+        }
+
+        /* List Styling */
+        .contract-list {
+            list-style: none;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .contract-item {
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .contract-item:hover {
+            border-color: var(--primary-color);
+            background-color: #f1f5f9;
+        }
+
+        .contract-item.active {
+            border-color: var(--primary-color);
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .contract-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Form Controls */
+        .form-label {
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Nested Types Table */
+        .nested-type-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 80px;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .btn-delete:hover {
+            background: #fecaca;
+        }
+
+        .btn-add {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-add:hover {
+            background: var(--primary-dark);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 24px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">DMS Pro</div>
+            </div>
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="Dashboard.html">
+                        <div class="menu-icon"><i class="fas fa-th-large"></i></div>
+                        <span id="sidebarDashboard">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="All-Patients.html">
+                        <div class="menu-icon"><i class="fas fa-user-friends"></i></div>
+                        <span id="sidebarAllPatients">All Patients</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="Contracts.html">
+                        <div class="menu-icon"><i class="fas fa-file-contract"></i></div>
+                        <span id="sidebarContracts">Contracts</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Inventory.html">
+                        <div class="menu-icon"><i class="fas fa-boxes"></i></div>
+                        <span id="sidebarInventory">Inventory</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="page-title">
+                    <h1 id="pageTitle">Contract Management</h1>
+                    <p id="pageSubtitle">Manage healthcare providers, insurance companies, and special contracts</p>
+                </div>
+                <div class="user-actions">
+                    <button class="btn btn-add" onclick="createNewContract()">
+                        <i class="fas fa-plus me-2"></i><span id="newContractBtn">New Contract</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-grid">
+                <!-- Left: Contract List -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title" id="contractsCardTitle">Contracts</h3>
+                        <span class="badge bg-primary rounded-pill" id="contractCount">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-container mb-4">
+                            <input type="text" class="form-control" id="contractSearch"
+                                placeholder="Search contracts...">
+                        </div>
+                        <ul class="contract-list" id="contractList">
+                            <!-- Items loaded via JS -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Right: Details / Edit -->
+                <div class="card" id="detailsCard" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title" id="editCardTitle">Edit Contract</h3>
+                        <div class="actions">
+                            <button class="btn btn-danger btn-sm me-2" onclick="deleteContract()">
+                                <i class="fas fa-trash-alt me-1"></i><span id="deleteBtn">Delete</span>
+                            </button>
+                            <button class="btn btn-success btn-sm text-white" onclick="saveContract()">
+                                <i class="fas fa-save me-1"></i><span id="saveBtn">Save Changes</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label class="form-label" id="contractIdLabel">Contract Name / ID</label>
+                            <input type="text" class="form-control" id="editContractId" readonly>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <label class="form-label mb-0" id="nestedTypesLabel">Nested Types (Sub-categories /
+                                    Discounts)</label>
+                                <button class="btn btn-primary btn-sm rounded-pill" onclick="addNestedTypeRow()">
+                                    <i class="fas fa-plus me-1"></i><span id="addTypeBtn">Add Type</span>
+                                </button>
+                            </div>
+                            <div id="nestedTypesContainer">
+                                <!-- Nested type rows will be here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State Right -->
+                <div class="card" id="emptyStateRight">
+                    <div class="empty-state">
+                        <i class="fas fa-file-invoice"></i>
+                        <h3 id="emptyStateTitle">No Contract Selected</h3>
+                        <p id="emptyStateText">Select a contract from the list on the left to view and edit its details,
+                            or create a new
+                            one.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const db = firebase.firestore();
+        let allContracts = [];
+        let currentContractId = null;
+
+        const translations = {
+            "en": {
+                "pageTitle": "Contract Management",
+                "pageSubtitle": "Manage healthcare providers, insurance companies, and special contracts",
+                "newContractBtn": "New Contract",
+                "contractsCardTitle": "Contracts",
+                "contractSearch": "Search contracts...",
+                "editCardTitle": "Edit Contract",
+                "deleteBtn": "Delete",
+                "saveBtn": "Save Changes",
+                "contractIdLabel": "Contract Name / ID",
+                "nestedTypesLabel": "Nested Types (Sub-categories / Discounts)",
+                "addTypeBtn": "Add Type",
+                "emptyStateTitle": "No Contract Selected",
+                "emptyStateText": "Select a contract from the list on the left to view and edit its details, or create a new one.",
+                "typePlaceholder": "Type Name (e.g., General)",
+                "valuePlaceholder": "Value",
+                "sidebarDashboard": "Dashboard",
+                "sidebarAllPatients": "All Patients",
+                "sidebarContracts": "Contracts",
+                "sidebarInventory": "Inventory",
+                "nestedTypeSuffix": "nested types",
+                "saveSuccess": "Contract saved successfully!",
+                "deleteConfirm": "Are you sure you want to delete this contract?",
+                "idExists": "This contract ID already exists!",
+                "enterIdPrompt": "Enter Contract ID / Name (e.g., AlHaya Insurance):"
+            },
+            "ar": {
+                "pageTitle": "إدارة التعاقدات",
+                "pageSubtitle": "إدارة مقدمي الرعاية الصحية وشركات التأمين والعقود الخاصة",
+                "newContractBtn": "عقد جديد",
+                "contractsCardTitle": "التعاقدات",
+                "contractSearch": "البحث في التعاقدات...",
+                "editCardTitle": "تعديل التعاقد",
+                "deleteBtn": "حذف",
+                "saveBtn": "حفظ التغييرات",
+                "contractIdLabel": "اسم / معرف التعاقد",
+                "nestedTypesLabel": "الأنواع الفرعية (الفئات / الخصومات)",
+                "addTypeBtn": "إضافة نوع",
+                "emptyStateTitle": "لم يتم اختيار تعاقد",
+                "emptyStateText": "اختر تعاقداً من القائمة على اليسار لعرض وتعديل تفاصيله، أو أنشئ واحداً جديداً.",
+                "typePlaceholder": "اسم النوع (مثلاً: عام)",
+                "valuePlaceholder": "القيمة",
+                "sidebarDashboard": "لوحة التحكم",
+                "sidebarAllPatients": "جميع المرضى",
+                "sidebarContracts": "التعاقدات",
+                "sidebarInventory": "المخازن",
+                "nestedTypeSuffix": "أنواع فرعية",
+                "saveSuccess": "تم حفظ التعاقد بنجاح!",
+                "deleteConfirm": "هل أنت متأكد أنك تريد حذف هذا التعاقد؟",
+                "idExists": "هذا المعرف موجود بالفعل!",
+                "enterIdPrompt": "أدخل اسم / معرف التعاقد (مثلاً: تأمين الحياة):"
+            }
+        };
+
+        function setLanguage(lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+            const langData = translations[lang];
+            for (const [id, value] of Object.entries(langData)) {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (el.tagName === 'INPUT') el.placeholder = value;
+                    else el.textContent = value;
+                }
+            }
+        }
+
+        async function loadContracts() {
+            const lang = localStorage.getItem('datalab-language') || 'en';
+            setLanguage(lang);
+            showLoading(true);
+            try {
+                const snapshot = await db.collection('contracts').get();
+                allContracts = [];
+                snapshot.forEach(doc => {
+                    allContracts.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                renderContractList(allContracts);
+                document.getElementById('contractCount').textContent = allContracts.length;
+            } catch (error) {
+                console.error("Error loading contracts:", error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function renderContractList(contracts) {
+            const list = document.getElementById('contractList');
+            const lang = document.documentElement.lang;
+            list.innerHTML = '';
+
+            contracts.forEach(c => {
+                const li = document.createElement('li');
+                li.className = `contract-item ${currentContractId === c.id ? 'active' : ''}`;
+                li.onclick = () => selectContract(c.id);
+
+                li.innerHTML = `
+                    <div>
+                        <div class="contract-name">${c.id}</div>
+                        <small class="text-muted">${(c.nested_types || []).length} ${translations[lang].nestedTypeSuffix}</small>
+                    </div>
+                    <i class="fas fa-chevron-${lang === 'ar' ? 'left' : 'right'} text-muted"></i>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function selectContract(id) {
+            currentContractId = id;
+            const contract = allContracts.find(c => c.id === id);
+            const lang = document.documentElement.lang;
+
+            document.querySelectorAll('.contract-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('emptyStateRight').style.display = 'none';
+            document.getElementById('detailsCard').style.display = 'flex';
+            document.getElementById('editCardTitle').textContent = `${translations[lang].editCardTitle}: ${id}`;
+            document.getElementById('editContractId').value = id;
+
+            const container = document.getElementById('nestedTypesContainer');
+            container.innerHTML = '';
+
+            if (contract.nested_types && Array.isArray(contract.nested_types)) {
+                contract.nested_types.forEach(nt => addNestedTypeRow(nt.name, nt.value));
+            }
+
+            renderContractList(allContracts);
+        }
+
+        function addNestedTypeRow(name = '', value = '') {
+            const container = document.getElementById('nestedTypesContainer');
+            const lang = document.documentElement.lang;
+            const row = document.createElement('div');
+            row.className = 'nested-type-row';
+            row.innerHTML = `
+                <input type="text" class="form-control form-control-sm nt-name" value="${name}" placeholder="${translations[lang].typePlaceholder}">
+                <div class="input-group input-group-sm">
+                    <input type="number" class="form-control nt-value" value="${value}" placeholder="${translations[lang].valuePlaceholder}">
+                    <span class="input-group-text">%</span>
+                </div>
+                <button class="btn-icon btn-delete" onclick="this.parentElement.remove()">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            container.appendChild(row);
+        }
+
+        async function createNewContract() {
+            const lang = document.documentElement.lang;
+            const name = prompt(translations[lang].enterIdPrompt);
+            if (!name) return;
+
+            if (allContracts.some(c => c.id === name)) {
+                alert(translations[lang].idExists);
+                return;
+            }
+
+            showLoading(true);
+            try {
+                await db.collection('contracts').doc(name).set({
+                    nested_types: []
+                });
+                await loadContracts();
+                selectContract(name);
+            } catch (error) {
+                alert("Error: " + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function saveContract() {
+            if (!currentContractId) return;
+            const lang = document.documentElement.lang;
+
+            const rows = document.querySelectorAll('.nested-type-row');
+            const nested_types = [];
+
+            rows.forEach(row => {
+                const name = row.querySelector('.nt-name').value.trim();
+                const value = parseFloat(row.querySelector('.nt-value').value);
+                if (name && !isNaN(value)) {
+                    nested_types.push({ name, value });
+                }
+            });
+
+            showLoading(true);
+            try {
+                await db.collection('contracts').doc(currentContractId).update({
+                    nested_types: nested_types
+                });
+                await loadContracts();
+                alert(translations[lang].saveSuccess);
+            } catch (error) {
+                alert("Error: " + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function deleteContract() {
+            const lang = document.documentElement.lang;
+            if (!currentContractId || !confirm(translations[lang].deleteConfirm)) return;
+
+            showLoading(true);
+            try {
+                await db.collection('contracts').doc(currentContractId).delete();
+                currentContractId = null;
+                document.getElementById('detailsCard').style.display = 'none';
+                document.getElementById('emptyStateRight').style.display = 'flex';
+                await loadContracts();
+            } catch (error) {
+                alert("Error: " + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+        }
+
+        // Search
+        document.getElementById('contractSearch').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allContracts.filter(c => c.id.toLowerCase().includes(query));
+            renderContractList(filtered);
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadContracts);
+    </script>
+</body>
+
+</html>

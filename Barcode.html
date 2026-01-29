@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print Barcodes - DataLab.M.S Pro</title>
+    <link rel="icon" href="images/datalab_icon3.jpg" type="image/x-icon">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- JsBarcode -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+
+    <script src="firebase_config.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --background-color: #f8fafc;
+            --card-background: #ffffff;
+            --text-main: #1e293b;
+        }
+
+        body {
+            background-color: var(--background-color);
+            padding: 40px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .barcode-page-header {
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .barcode-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        /* Barcode Label Style (Matches Thermal Printer size approx 50x25mm) */
+        .barcode-label {
+            width: 50mm;
+            height: 25mm;
+            border: 1px dashed #cbd5e1;
+            padding: 1mm;
+            margin: 5px;
+            display: inline-block;
+            box-sizing: border-box;
+            background: white;
+            transition: transform 0.2s;
+            overflow: hidden;
+        }
+
+        .barcode-label:hover {
+            transform: scale(1.05);
+            border-style: solid;
+            border-color: var(--primary-color);
+        }
+
+        .patient-info {
+            font-weight: bold;
+            font-size: 7pt;
+            margin-bottom: 0.5mm;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .test-abbr {
+            font-size: 6pt;
+            margin-bottom: 0.5mm;
+            font-weight: 600;
+        }
+
+        .barcode-svg {
+            height: 10mm;
+            width: 100%;
+        }
+
+        .order-info {
+            font-size: 6pt;
+            margin-top: 0.5mm;
+            white-space: nowrap;
+        }
+
+        .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            padding: 100px 0;
+        }
+
+        /* Print Styles - Crucial for Thermal Printers */
+        @media print {
+            body {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: white !important;
+            }
+
+            .barcode-page-header,
+            .btn,
+            .no-print {
+                display: none !important;
+            }
+
+            .barcode-container {
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: none !important;
+            }
+
+            .barcode-label {
+                margin: 0 !important;
+                border: none !important;
+                page-break-after: always;
+                display: block !important;
+            }
+
+            @page {
+                size: 50mm 25mm;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="barcode-page-header">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Print Barcode Labels</h1>
+            <p class="text-muted mb-0" id="headerSubtitle">Loading order details...</p>
+        </div>
+        <button class="btn btn-primary rounded-pill px-4" onclick="window.print()">
+            <i class="fas fa-print me-2"></i><span>Print All</span>
+        </button>
+    </div>
+
+    <div class="barcode-container" id="barcodeContainer">
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary" role="status"></div>
+            <span>Fetching patient data...</span>
+        </div>
+    </div>
+
+    <script>
+        const db = firebase.firestore();
+
+        const translations = {
+            "en": {
+                "pageTitle": "Print Barcode Labels",
+                "loadingText": "Fetching patient data...",
+                "printBtn": "Print All",
+                "missingParams": "Missing Patient ID or Order ID in URL.",
+                "orderNotFound": "Order not found."
+            },
+            "ar": {
+                "pageTitle": "طباعة ملصقات الباركود",
+                "loadingText": "جاري جلب بيانات المريض...",
+                "printBtn": "طباعة الكل",
+                "missingParams": "معرف المريض أو معرف الطلب مفقود في الرابط.",
+                "orderNotFound": "الطلب غير موجود."
+            }
+        };
+
+        function setLanguage(lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            const langData = translations[lang];
+            document.querySelector('h1').textContent = langData.pageTitle;
+            document.querySelector('.btn-primary span').textContent = langData.printBtn;
+            document.querySelector('.loading-spinner span').textContent = langData.loadingText;
+        }
+
+        async function init() {
+            const lang = localStorage.getItem('datalab-language') || 'en';
+            setLanguage(lang);
+            const urlParams = new URLSearchParams(window.location.search);
+            const patientId = urlParams.get('patientId');
+            const orderId = urlParams.get('orderId');
+
+            if (!patientId || !orderId) {
+                document.getElementById('barcodeContainer').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        ${translations[lang].missingParams}
+                    </div>`;
+                return;
+            }
+
+            try {
+                const orderData = await findOrderInFirestore(patientId, orderId);
+                if (!orderData) {
+                    throw new Error(translations[lang].orderNotFound);
+                }
+
+                document.getElementById('headerSubtitle').textContent = `Order #${orderData.order.order_id} - ${orderData.patient.firstName || ''} ${orderData.patient.secondName || ''}`;
+                generateBarcodes(orderData.patient, orderData.order);
+
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('barcodeContainer').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-times-circle me-2"></i>
+                        ${error.message}
+                    </div>`;
+            }
+        }
+
+        async function findOrderInFirestore(patientId, orderId) {
+            const partsSnapshot = await db.collection('new_record').get();
+            for (const doc of partsSnapshot.docs) {
+                const data = doc.data();
+                if (Array.isArray(data.patients)) {
+                    for (const patientObj of data.patients) {
+                        for (const key in patientObj) {
+                            const p = patientObj[key];
+                            if (p.details && p.details.patient_id === patientId) {
+                                if (p.orders && Array.isArray(p.orders)) {
+                                    const order = p.orders.find(o => o.order_id === orderId);
+                                    if (order) return { patient: p.details, order: order };
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        function generateBarcodes(patient, order) {
+            const container = document.getElementById('barcodeContainer');
+            container.innerHTML = ''; // Clear loading
+
+            if (!order.tests || order.tests.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No tests found in this order.</div>';
+                return;
+            }
+
+            // Grouping logic (simplified from bulkBarcodeSection)
+            const groupedBarcodes = {};
+
+            order.tests.forEach(test => {
+                // Each test gets its own barcode for clarity in this view, 
+                // but you can group them by sample_type if needed.
+                const sampleType = test.sample_type || 'Unknown';
+                const sampleId = test.sample_id || 'REGISTERED';
+
+                const label = createLabel(patient, order, test, sampleId);
+                container.appendChild(label);
+
+                // Initialize barcode
+                JsBarcode(label.querySelector('svg'), sampleId, {
+                    format: "CODE128",
+                    width: 2,
+                    height: 40,
+                    displayValue: false,
+                    margin: 0
+                });
+            });
+        }
+
+        function createLabel(patient, order, test, sampleId) {
+            const label = document.createElement('div');
+            label.className = 'barcode-label';
+
+            const age = patient.age_years || 0;
+            const gender = (patient.gender || '?').charAt(0).toUpperCase();
+
+            label.innerHTML = `
+                <div class="patient-info">
+                    ${patient.patient_id} | ${patient.firstName || ''} ${patient.secondName || ''}
+                </div>
+                <div class="test-abbr">${test.test_name}</div>
+                <div class="text-center">
+                    <svg class="barcode-svg"></svg>
+                </div>
+                <div class="order-info text-center">
+                    ${sampleId} | ${age}${gender} | ${test.sample_type || ''}
+                </div>
+            `;
+            return label;
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

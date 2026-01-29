@@ -1,0 +1,2739 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="images/datalab_icon3.jpg" type="image/x-icon">
+    <title>DataLab.M.S Pro - Inventory</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .content-container {
+
+            justify-content: center;
+
+
+            margin: 0 auto;
+            max-width: 1200px;
+            width: 100%;
+            padding: 24px 16px;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 991.98px) {
+            .content-container {
+                max-width: 100%;
+                padding: 16px 8px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-container {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 8px 2vw;
+            }
+
+            .card,
+            .total-summary-card,
+            .low-stock-card,
+            .process-card {
+                margin-bottom: 16px;
+            }
+
+            .inventory-details {
+                flex-direction: column !important;
+            }
+
+            .inventory-icon {
+                margin-bottom: 15px;
+            }
+
+            .row>[class^="col-"] {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .content-container {
+                padding: 2px 1vw;
+            }
+
+            .card,
+            .total-summary-card,
+            .low-stock-card,
+            .process-card {
+                margin-bottom: 10px;
+            }
+
+            .navbar .container {
+                padding-left: 4px;
+                padding-right: 4px;
+            }
+
+            .table-responsive {
+                font-size: 0.95em;
+            }
+
+            .btn,
+            .form-control,
+            .form-select {
+                font-size: 0.95em;
+            }
+        }
+
+        :root {
+            --primary: #1a73e8;
+            --primary-light: #e8f0fe;
+            --danger: #ea4335;
+            --danger-light: #fce8e6;
+            --warning: #fbbc05;
+            --warning-light: #fef7e0;
+            --success: #34a853;
+            --success-light: #e6f4ea;
+            --info: #4285f4;
+            --info-light: #e8f0fe;
+            --dark: #202124;
+            --gray: #5f6368;
+            --light-gray: #f1f3f4;
+        }
+
+        body {
+            background-color: #f9fafb;
+            color: var(--dark);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background-color: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            border: none;
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid var(--light-gray);
+            font-weight: 600;
+        }
+
+        .table th {
+            font-weight: 500;
+            color: var(--gray);
+            background-color: #f8f9fa;
+        }
+
+        .badge-low {
+            background-color: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .badge-ok {
+            background-color: var(--success-light);
+            color: var(--success);
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: var(--primary);
+        }
+
+        .nav-pills .nav-link {
+            color: var(--gray);
+        }
+
+        .inventory-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            background-color: var(--primary);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box .form-control {
+            padding-left: 40px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 12px;
+            color: var(--gray);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .status-low {
+            background-color: var(--danger);
+        }
+
+        .status-ok {
+            background-color: var(--success);
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            margin-right: 5px;
+        }
+
+        .total-summary-card {
+            border-left: 4px solid var(--primary);
+        }
+
+        .low-stock-card {
+            border-left: 4px solid var(--danger);
+        }
+
+        .process-card {
+            border-left: 4px solid var(--success);
+        }
+
+        .process-date {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .process-amount {
+            font-weight: 500;
+        }
+
+        .process-type-buy {
+            color: var(--success);
+        }
+
+        .process-type-use {
+            color: var(--danger);
+        }
+
+        /* Animation for status changes */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .inventory-details {
+                flex-direction: column;
+            }
+
+            .inventory-icon {
+                margin-bottom: 15px;
+            }
+        }
+
+        /* Consumption edit modal styling */
+        .consumption-item-edit {
+            background-color: var(--light-gray);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="btn btn-warning position-relative start-0  ms-3" href="#" onclick="history.back(); return false;"
+                style="margin-right: 5px;">
+                <i class="fas fa-arrow-left"></i>
+                Back
+            </a>
+            <a class="navbar-brand" href="Dashboard.html">DataLab.M.S Pro</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <div class="btn-group ms-2">
+                        <button type="button" class="btn btn-info dropdown-toggle" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            <i class="fas fa-vial"></i> Counters & Consumption
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="#" id="testSampleCountersBtn">
+                                    <i class="fas fa-vial"></i> Test Counters
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#" id="sampleCountersBtn">
+                                    <i class="fas fa-vial"></i> Sample Counters
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#" id="monthlyconsumptionBtn">
+                                    <i class="fas fa-plus"></i> Monthly Consumption
+                                </a>
+                            </li>
+
+                        </ul>
+                    </div>
+
+
+                    <li class="nav-item ">
+                        <a class="nav-link" href="Count-Tasking.html">Count tasking Requests</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="Variance-Reporting.html">Variance Reporting</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-bell"></i></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="userProfile"><i class="fas fa-user"></i> <span
+                                id="userFullName">Loading...</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="container-fluid  content-container">
+        <div class="row">
+            <!-- Sidebar would be included from homepage -->
+
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 w-100 py-4">
+                <div
+                    class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-boxes me-2"></i>
+                        Inventory Management
+                    </h1>
+                    <!-- Add this button next to the Add New Item button -->
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button class="btn btn-primary me-2" id="addItemBtn">
+                            <i class="fas fa-plus me-1"></i> Add New Item
+                        </button>
+                        <button class="btn btn-success me-2" id="countTaskingBtn">
+                            <i class="fas fa-clipboard-check me-1"></i> Count Tasking
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card total-summary-card">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Inventory Value</h5>
+                                <h2 class="card-text" id="totalInventoryValue">$0.00</h2>
+                                <p class="text-muted">Across all items</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Items</h5>
+                                <h2 class="card-text" id="totalItemsCount">0</h2>
+                                <p class="text-muted">In inventory</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card low-stock-card">
+                            <div class="card-body">
+                                <h5 class="card-title">Low Stock Items</h5>
+                                <h2 class="card-text" id="lowStockCount">0</h2>
+                                <p class="text-muted">Need reordering</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" class="form-control" id="searchInventory"
+                                        placeholder="Search items...">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <select class="form-select" id="filterStatus">
+                                    <option value="all">All Statuses</option>
+                                    <option value="low">Low Stock Only</option>
+                                    <option value="ok">In Stock</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Items Table -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Inventory Items</h5>
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="exportBtn">
+                                <i class="fas fa-download me-1"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="inventoryTable">
+                                <thead>
+                                    <tr>
+                                        <th>Item Name</th>
+                                        <th>Category</th>
+                                        <th>Current Stock</th>
+                                        <th>Min Stock</th>
+                                        <th>Unit Price</th>
+                                        <th>Total Value</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryItems">
+                                    <!-- Items will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Selected Item Details (shown when item is selected) -->
+                <div class="card mt-4" id="itemDetailsCard" style="display: none;">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0" id="selectedItemName">Item Details</h5>
+                        <button class="btn btn-sm btn-outline-secondary" id="closeDetailsBtn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="row inventory-details mb-4">
+                            <div class="d-flex align-items-center col-md-6 mb-3 mb-md-0">
+                                <div class="inventory-icon">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div>
+                                    <h4 id="detailItemName"></h4>
+                                    <p class="text-muted mb-0" id="detailItemCategory"></p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <p class="text-muted mb-1">Current Stock</p>
+                                        <h4 id="detailCurrentStock"></h4>
+                                    </div>
+                                    <div class="col-6">
+                                        <p class="text-muted mb-1">Min Stock Level</p>
+                                        <h4 id="detailMinStock"></h4>
+                                    </div>
+                                    <div class="col-12 mt-2">
+                                        <span id="usagePerTestInfo" style="display:none;"
+                                            class="fw-bold text-primary"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <ul class="nav nav-pills mb-3" id="itemDetailTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="processes-tab" data-bs-toggle="pill"
+                                    data-bs-target="#processes" type="button" role="tab">Processes</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="edit-tab" data-bs-toggle="pill" data-bs-target="#edit"
+                                    type="button" role="tab">Edit Item</button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="itemDetailTabContent">
+                            <div class="tab-pane fade show active" id="processes" role="tabpanel">
+                                <div class="d-flex justify-content-between mb-3">
+                                    <h5>Inventory Processes</h5>
+                                    <div>
+                                        <button class="btn btn-sm btn-primary me-2" id="addBuyProcessBtn">
+                                            <i class="fas fa-cart-plus me-1"></i> Add Purchase
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" id="addUseProcessBtn">
+                                            <i class="fas fa-syringe me-1"></i> Add Usage
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="list-group" id="processesList">
+                                    <!-- Processes will be loaded here -->
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="edit" role="tabpanel">
+                                <form id="editItemForm">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="editItemName" class="form-label">Item Name</label>
+                                            <input type="text" class="form-control" id="editItemName" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="editItemCategory" class="form-label">Category</label>
+                                            <input type="text" class="form-control" id="editItemCategory" required>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-md-4">
+                                            <label for="editMinStock" class="form-label">Minimum Stock Level</label>
+                                            <input type="number" class="form-control" id="editMinStock" min="1"
+                                                required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="editUnitPrice" class="form-label">Unit Price ($)</label>
+                                            <input type="number" step="any" class="form-control" id="editUnitPrice"
+                                                min="0" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="editUnit" class="form-label">Unit</label>
+                                            <input type="text" class="form-control" id="editUnit" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="editDescription" class="form-label">Description</label>
+                                        <textarea class="form-control" id="editDescription" rows="3"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div class="modal fade" id="addItemModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Inventory Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addItemForm">
+                        <div class="row mb-3">
+                            <!-- ...existing code... -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="itemNameSelect" class="form-label">Item Name</label>
+                                    <select class="form-select" id="itemNameSelect" required>
+                                        <option value="">Select Item...</option>
+                                        <option value="Reagents">Reagents</option>
+                                        <option value="Swabs">Swabs</option>
+                                        <option value="Viral Transport Medium (VTM)">Viral Transport Medium (VTM)
+                                        </option>
+                                        <option value="Needles">Needles</option>
+                                        <option value="Syringes">Syringes</option>
+                                        <option value="Lancets">Lancets</option>
+                                        <option value="EDTA Tube">EDTA Tube</option>
+                                        <option value="Sodium Citrate Tube">Sodium Citrate Tube</option>
+                                        <option value="Serum Tube">Serum Tube</option>
+                                        <option value="Urine Container">Urine Container</option>
+                                        <option value="Glucose Tube">Glucose Tube</option>
+                                        <option value="Test Tube">Test Tube</option>
+                                        <option value="Microscope Slide">Microscope Slide</option>
+                                        <option value="Cover Slip">Cover Slip</option>
+                                        <option value="Pipette">Pipette</option>
+                                        <option value="Centrifuge">Centrifuge</option>
+                                        <option value="Incubator">Incubator</option>
+                                        <option value="Refrigerator">Refrigerator</option>
+                                        <option value="Spectrophotometer">Spectrophotometer</option>
+                                        <option value="Autoclave">Autoclave</option>
+                                        <option value="Gloves">Gloves</option>
+                                        <option value="Alcohol">Alcohol</option>
+                                        <option value="Distilled Water">Distilled Water</option>
+                                        <option value="Sodium Chloride">Sodium Chloride</option>
+                                        <option value="Potassium Ferricyanide">Potassium Ferricyanide</option>
+                                        <option value="Ammonium Sulfate">Ammonium Sulfate</option>
+                                        <option value="Other">Other (Type manually)</option>
+                                    </select>
+                                    <input type="text" class="form-control mt-2" id="itemNameManual"
+                                        placeholder="Type item name..." style="display:none;">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="itemCategory" class="form-label">Category</label>
+                                    <input type="text" class="form-control" id="itemCategory" required>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="initialStock" class="form-label">Initial Stock</label>
+                                <input type="number" class="form-control" id="initialStock" min="0" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="minStock" class="form-label">Minimum Stock Level</label>
+                                <input type="number" class="form-control" id="minStock" min="1" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="unitPrice" class="form-label">Unit Price ($)</label>
+                                <input type="number" step="any" class="form-control" id="unitPrice" min="0" required>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="unit" class="form-label">Unit</label>
+                                <input type="text" class="form-control" id="unit" placeholder="e.g., pieces, boxes, mL"
+                                    required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="supplierSelect" class="form-label">Supplier</label>
+                                <select class="form-select" id="supplierSelect">
+                                    <option value="">Select Supplier...</option>
+                                    <!-- Suppliers will be loaded here -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveItemBtn">Save Item</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Process Modal -->
+    <div class="modal fade" id="addProcessModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="processModalTitle">Add Process</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addProcessForm">
+                        <input type="hidden" id="processType">
+                        <input type="hidden" id="processItemId">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="processDate" class="form-label">Date</label>
+                                <input type="date" class="form-control" id="processDate" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="processQuantity" class="form-label">Quantity</label>
+                                <input type="number" class="form-control" id="processQuantity" min="1" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="processNotes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="processNotes" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3" id="pricePerUnitContainer">
+                            <label for="pricePerUnit" class="form-label">Price Per Unit ($)</label>
+                            <input type="number" step="any" class="form-control" id="pricePerUnit" min="0">
+                        </div>
+                        <div class="mb-3" id="totalPriceContainer">
+                            <label for="totalPrice" class="form-label">Total Price ($)</label>
+                            <input type="number" step="any" class="form-control" id="totalPrice" min="0" readonly>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveProcessBtn">Save Process</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- ...existing code... -->
+    <div class="modal fade" id="sampleCountersModal" tabindex="-1" aria-labelledby="sampleCountersModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content container">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sampleCountersModalLabel">
+                        <i class="fas fa-vial"></i> Sample Type Counters
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-5">
+                        <label for="sampleCounterFromDate" class="form-label">From Date</label>
+                        <input type="date" class="form-control" id="sampleCounterFromDate">
+                    </div>
+                    <div class="col-md-5">
+                        <label for="sampleCounterToDate" class="form-label">To Date</label>
+                        <input type="date" class="form-control" id="sampleCounterToDate">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button class="btn btn-primary w-100" id="filterSampleCountersBtn">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div id="sampleCountersTableContainer">
+                        <!-- Table will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Monthly Consumption Modal -->
+    <!-- Enhanced Monthly Consumption Modal -->
+    <div class="modal fade" id="monthlyConsumptionModal" tabindex="-1" aria-labelledby="monthlyConsumptionModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="monthlyConsumptionModalLabel">
+                        <i class="fas fa-plus"></i> Monthly Consumption
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="branchFilter" class="form-label">Branch</label>
+                        <select class="form-select" id="branchFilter" required>
+                            <option value="">Select Branch...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="consumptionMonth" class="form-label">Select Month</label>
+                        <input type="month" class="form-control" id="consumptionMonth" required>
+                    </div>
+
+                    <!-- Consumption Items Section -->
+                    <div class="card mb-3">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">Consumption Items</h6>
+                            <button class="btn btn-sm btn-success" id="addConsumptionItemBtn">
+                                <i class="fas fa-plus me-1"></i> Add Item
+                            </button>
+                        </div>
+                        <div class="card-body" id="consumptionItemsList">
+                            <!-- Items will be added here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Consumption Items Table -->
+                <div id="monthlyConsumptionsTable" class="mt-3 px-3"></div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="saveMonthlyConsumptionBtn">Save All</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Consumption Modal -->
+    <div class="modal fade" id="editConsumptionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Consumption Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editConsumptionForm">
+                        <input type="hidden" id="editConsumptionId">
+                        <input type="hidden" id="editConsumptionMonth">
+
+                        <div class="mb-3">
+                            <label for="editConsumptionType" class="form-label">Item Type</label>
+                            <select class="form-select" id="editConsumptionType" required>
+                                <option value="">Select item...</option>
+                            </select>
+                            <input type="text" class="form-control mt-2" id="editConsumptionCustomType"
+                                placeholder="Type custom item name..." style="display:none;">
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="editConsumptionCost" class="form-label">Cost (EGP)</label>
+                                <input type="number" class="form-control" id="editConsumptionCost" min="0" step="any"
+                                    required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editConsumptionDate" class="form-label">Date</label>
+                                <input type="date" class="form-control" id="editConsumptionDate" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editConsumptionNotes" class="form-label">Notes (Optional)</label>
+                            <textarea class="form-control" id="editConsumptionNotes" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveEditConsumptionBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ...existing code... -->
+    <div class="modal fade" id="testSampleCountersModal" tabindex="-1" aria-labelledby="testSampleCountersModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content container">
+                <div class="modal-header">
+
+                    <h5 class="modal-title" id="testSampleCountersModalLabel">
+                        <i class="fas fa-vial"></i> Test Sample Counters
+                    </h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-5">
+                        <label for="testCounterFromDate" class="form-label">From Date</label>
+                        <input type="date" class="form-control" id="testCounterFromDate">
+                    </div>
+                    <div class="col-md-5">
+                        <label for="testCounterToDate" class="form-label">To Date</label>
+                        <input type="date" class="form-control" id="testCounterToDate">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button class="btn btn-primary w-100" id="filterTestCountersBtn">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div id="testSampleCountersTableContainer">
+                        <!-- Table will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ...existing code... -->
+    <!-- Count Tasking Modal -->
+    <div class="modal fade" id="countTaskingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Count Tasking Request</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="countTaskingForm">
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="searchInventoryItem" class="form-label">Search Inventory Item</label>
+                                <div class="search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" class="form-control" id="searchInventoryItem"
+                                        placeholder="Type to search inventory items...">
+                                </div>
+                                <div id="searchResults" class="mt-2"
+                                    style="max-height: 200px; overflow-y: auto; display: none;">
+                                    <!-- Search results will appear here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="selectedItemDetails" style="display: none;">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Selected Item Details</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-2">
+                                                <strong>Item ID:</strong> <span id="taskingItemId">-</span>
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Name:</strong> <span id="taskingItemName">-</span>
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Category:</strong> <span id="taskingItemCategory">-</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-2">
+                                                <strong>Initial Stock:</strong> <span id="taskingInitialStock">-</span>
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Current Stock:</strong> <span id="taskingCurrentStock">-</span>
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Unit:</strong> <span id="taskingUnit">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="actualStock" class="form-label">Actual Stock Count</label>
+                                    <input type="number" class="form-control" id="actualStock" min="0" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="variance" class="form-label">Variance</label>
+                                    <input type="number" class="form-control" id="variance" readonly>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="taskingNotes" class="form-label">Notes</label>
+                                <textarea class="form-control" id="taskingNotes" rows="3"
+                                    placeholder="Add any notes about this count..."></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveCountTaskingBtn" disabled>Save Count
+                        Tasking</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <script src="firebase_config.js"></script>
+    <script src="logout.js"></script>
+    <script src="inventory_managment/add_count_tasking.js"></script>
+    <script>
+        // Check authentication state
+        auth.onAuthStateChanged((user) => {
+            if (user || localStorage.getItem('isPersonalUse') === 'true') {
+                const email = user ? user.email : 'personal@datalab.ms';
+                fetchDoctorProfile(email);
+            } else {
+                window.location.href = 'Login.html';
+            }
+        });
+
+        // Fetch doctor's profile
+        function fetchDoctorProfile(email) {
+            db.collection('employees').doc(email).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        document.getElementById('userFullName').textContent =
+                            `Dr. ${doc.data().fullName || 'User'}`;
+                    }
+                });
+        }
+
+
+
+        // Current user and selected item
+        let currentUser = null;
+        let selectedItem = null;
+        let inventoryItems = [];
+
+        // DOM elements
+        const addItemBtn = document.getElementById('addItemBtn');
+        const addItemModal = new bootstrap.Modal(document.getElementById('addItemModal'));
+        const saveItemBtn = document.getElementById('saveItemBtn');
+        const addProcessModal = new bootstrap.Modal(document.getElementById('addProcessModal'));
+        const saveProcessBtn = document.getElementById('saveProcessBtn');
+        const addBuyProcessBtn = document.getElementById('addBuyProcessBtn');
+        const addUseProcessBtn = document.getElementById('addUseProcessBtn');
+        const inventoryTable = document.getElementById('inventoryTable');
+        const inventoryItemsBody = document.getElementById('inventoryItems');
+        const itemDetailsCard = document.getElementById('itemDetailsCard');
+        const closeDetailsBtn = document.getElementById('closeDetailsBtn');
+        const searchInventory = document.getElementById('searchInventory');
+        const filterStatus = document.getElementById('filterStatus');
+        const processesList = document.getElementById('processesList');
+        const editItemForm = document.getElementById('editItemForm');
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check authentication
+            auth.onAuthStateChanged(user => {
+                if (user || localStorage.getItem('isPersonalUse') === 'true') {
+                    currentUser = user || { email: 'personal@datalab.ms', displayName: 'Master Admin' };
+                    loadInventoryItems();
+                    loadSuppliersDropdown();
+                    loadBranchesForDropdown();
+                } else {
+                    window.location.href = 'Login.html';
+                }
+            });
+
+            // Set today's date as default for process date
+            document.getElementById('processDate').valueAsDate = new Date();
+
+            // Calculate total price when price per unit or quantity changes
+            document.getElementById('pricePerUnit').addEventListener('input', calculateTotalPrice);
+            document.getElementById('processQuantity').addEventListener('input', calculateTotalPrice);
+        });
+
+        // Event listeners
+        addItemBtn.addEventListener('click', () => addItemModal.show());
+
+        saveItemBtn.addEventListener('click', saveNewItem);
+
+        closeDetailsBtn.addEventListener('click', () => {
+            itemDetailsCard.style.display = 'none';
+            selectedItem = null;
+        });
+
+        searchInventory.addEventListener('input', filterInventoryItems);
+        filterStatus.addEventListener('change', filterInventoryItems);
+
+        addBuyProcessBtn.addEventListener('click', () => openAddProcessModal('buy'));
+        addUseProcessBtn.addEventListener('click', () => openAddProcessModal('use'));
+
+        saveProcessBtn.addEventListener('click', saveProcess);
+
+        editItemForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            updateItem();
+        });
+
+        function loadBranchesForDropdown() {
+            const branchFilter = document.getElementById('branchFilter');
+            branchFilter.innerHTML = '<option value="">Select Branch...</option>';
+            db.collection('branches').orderBy('branchName').get().then(snapshot => {
+                console.log("Branches loaded:", snapshot.size); // Debug line
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const option = document.createElement('option');
+                    option.value = doc.id;
+                    option.textContent = data.name || doc.id;
+                    branchFilter.appendChild(option);
+                });
+            }).catch(error => {
+                console.error("Error loading branches:", error);
+            });
+        }
+
+        function loadInventoryItems() {
+            db.collection('inventory_items').doc('items').get()
+                .then(doc => {
+                    inventoryItems = [];
+                    let totalValue = 0;
+                    let lowStockItems = 0;
+                    if (doc.exists && Array.isArray(doc.data().items)) {
+                        inventoryItems = doc.data().items;
+                        window.inventoryItems = inventoryItems;
+                        inventoryItems.forEach(item => {
+                            // Calculate total value
+                            if (item.currentStock && item.unitPrice) {
+                                totalValue += item.currentStock * item.unitPrice;
+                            }
+                            // Count low stock items
+                            if (item.currentStock < item.minStock) {
+                                lowStockItems++;
+                            }
+                        });
+                    }
+                    // Update summary cards
+                    document.getElementById('totalInventoryValue').textContent = `EGP${totalValue.toFixed(2)}`;
+                    document.getElementById('totalItemsCount').textContent = inventoryItems.length;
+                    document.getElementById('lowStockCount').textContent = lowStockItems;
+                    // Render items table
+                    renderInventoryItems(inventoryItems);
+                })
+                .catch(error => {
+                    console.error("Error loading inventory items:", error);
+                });
+        }
+        // Render inventory items in the table
+        function renderInventoryItems(items) {
+            inventoryItemsBody.innerHTML = '';
+
+            if (items.length === 0) {
+                inventoryItemsBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            No inventory items found. Click "Add New Item" to get started.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // ...inside renderInventoryItems(items)...
+            items.forEach((item, idx) => {
+                const totalValue = item.currentStock * item.unitPrice;
+                const isLowStock = item.currentStock < item.minStock;
+
+                // Show test name and ID for Reagents
+                let displayName = item.name;
+                if (item.name === 'Reagents' && item.testName && item.testId) {
+                    displayName = `Reagents - ${item.testName} (ID: ${item.testId})`;
+                }
+
+                const row = document.createElement('tr');
+                if (isLowStock) row.classList.add('table-warning');
+
+                row.innerHTML = `
+        <td>${displayName}</td>
+        <td>${item.category || ''}</td>
+        <td>${item.currentStock} ${item.unit || ''}</td>
+        <td>${item.minStock}</td>
+<td>EGP${item.unitPrice !== undefined ? Number(item.unitPrice).toFixed(6) : '0.000000'}</td>
+<td>EGP${totalValue !== undefined ? Number(totalValue).toFixed(2) : '0.00'}</td>
+
+        <td>
+            <span class="badge ${isLowStock ? 'badge-low' : 'badge-ok'}">
+                ${isLowStock ? 'Low' : 'OK'}
+            </span>
+        </td>
+    <td>
+    <button class="btn btn-sm btn-info view-details-btn" data-id="${item.id}" title="View Details">
+        <i class="fas fa-eye"></i>
+    </button>
+    <button class="btn btn-sm btn-danger delete-item-btn" data-id="${item.id}" title="Delete Item">
+        <i class="fas fa-trash"></i>
+    </button>
+    <button class="btn btn-sm btn-primary edit-item-btn" data-id="${item.id}" title="Edit Item">
+        <i class="fas fa-edit"></i>
+    </button>
+</td>
+    `;
+                inventoryItemsBody.appendChild(row);
+            });
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-item-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const itemId = e.currentTarget.getAttribute('data-id');
+                    if (confirm('Are you sure you want to delete this item from inventory? This action cannot be undone.')) {
+                        try {
+                            const itemsDocRef = db.collection('inventory_items').doc('items');
+                            const docSnap = await itemsDocRef.get();
+                            if (docSnap.exists && Array.isArray(docSnap.data().items)) {
+                                let itemsArr = docSnap.data().items;
+                                itemsArr = itemsArr.filter(item => item.id !== itemId);
+                                await itemsDocRef.set({ items: itemsArr });
+                                loadInventoryItems();
+                            }
+                            loadInventoryItems();
+                        } catch (err) {
+                            alert('Error deleting item. Please try again.');
+                            console.error(err);
+                        }
+                    }
+                });
+            });
+            // Add event listeners to view details buttons
+            document.querySelectorAll('.view-details-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const itemId = e.currentTarget.getAttribute('data-id');
+                    showItemDetails(itemId);
+                });
+            });
+
+            // Add event listeners to edit buttons
+            document.querySelectorAll('.edit-item-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const itemId = e.currentTarget.getAttribute('data-id');
+                    editItem(itemId);
+                });
+            });
+        }
+
+        // Filter inventory items based on search and status
+        function filterInventoryItems() {
+            const searchTerm = searchInventory.value.toLowerCase();
+            const statusFilter = filterStatus.value;
+
+            const filteredItems = inventoryItems.filter(item => {
+                // Search filter
+                const matchesSearch =
+                    item.name.toLowerCase().includes(searchTerm) ||
+                    (item.category && item.category.toLowerCase().includes(searchTerm));
+
+                // Status filter
+                let matchesStatus = true;
+                if (statusFilter === 'low') {
+                    matchesStatus = item.currentStock < item.minStock;
+                } else if (statusFilter === 'ok') {
+                    matchesStatus = item.currentStock >= item.minStock;
+                }
+
+                return matchesSearch && matchesStatus;
+            });
+
+            renderInventoryItems(filteredItems);
+        }
+
+        // Show details for a specific item
+        function showItemDetails(itemId) {
+            selectedItem = inventoryItems.find(item => item.id === itemId);
+
+            if (!selectedItem) return;
+
+            let displayName = selectedItem.name;
+            if (selectedItem.name === 'Reagents' && selectedItem.testName && selectedItem.testId) {
+                displayName = `Reagents - ${selectedItem.testName} (ID: ${selectedItem.testId})`;
+            }
+            document.getElementById('selectedItemName').textContent = displayName;
+            document.getElementById('detailItemName').textContent = displayName;
+            document.getElementById('detailCurrentStock').textContent =
+                `${selectedItem.currentStock} ${selectedItem.unit || ''}`;
+            document.getElementById('detailMinStock').textContent =
+                `${selectedItem.minStock} ${selectedItem.unit || ''}`;
+
+            // Show the details card
+            itemDetailsCard.style.display = 'block';
+
+            const usagePerTestInfo = document.getElementById('usagePerTestInfo');
+            if (selectedItem.name === 'Reagents' && selectedItem.usagePerTest && selectedItem.usagePerTest.volume && selectedItem.usagePerTest.unit) {
+                usagePerTestInfo.style.display = 'block';
+                usagePerTestInfo.textContent = `Usage per Test: ${selectedItem.usagePerTest.volume} ${selectedItem.usagePerTest.unit}`;
+            } else {
+                usagePerTestInfo.style.display = 'none';
+            }
+
+
+            // Load processes for this item
+            loadItemProcesses(itemId);
+
+            // Scroll to details card
+            itemDetailsCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+
+        // Format date for display
+        function formatDate(date) {
+            if (!date) return '';
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        document.getElementById('itemNameSelect').addEventListener('change', function () {
+            const manualInput = document.getElementById('itemNameManual');
+            if (this.value === 'Other') {
+                manualInput.style.display = 'block';
+                manualInput.required = true;
+            } else {
+                manualInput.style.display = 'none';
+                manualInput.required = false;
+            }
+        });
+        // Save new inventory item
+        function saveNewItem() {
+            const itemNameSelect = document.getElementById('itemNameSelect');
+            const itemNameManual = document.getElementById('itemNameManual');
+            const name = itemNameSelect.value === 'Other' ? itemNameManual.value.trim() : itemNameSelect.value;
+            const category = document.getElementById('itemCategory').value.trim();
+            const initialStock = parseInt(document.getElementById('initialStock').value);
+            const minStock = parseInt(document.getElementById('minStock').value);
+            const unitPrice = parseFloat(document.getElementById('unitPrice').value);
+            const unit = document.getElementById('unit').value.trim();
+            const supplier = document.getElementById('supplierSelect').value;
+            const description = document.getElementById('description').value.trim();
+
+            if (!name || isNaN(initialStock) || isNaN(minStock) || isNaN(unitPrice) || !unit) {
+                alert('Please fill in all required fields with valid values.');
+                return;
+            }
+            let testInfo = {};
+            if (name === 'Reagents') {
+                const selectedTestId = testSelect.value;
+                const selectedTestName = testSelect.options[testSelect.selectedIndex]?.text || '';
+                const usageVolume = parseFloat(usagePerTestVolume.value);
+                const usageUnit = usagePerTestUnit.value.trim();
+                testInfo = {
+                    testId: testIdInput.value,
+                    testName: selectedTestName,
+                    usagePerTest: {
+                        volume: isNaN(usageVolume) ? null : usageVolume,
+                        unit: usageUnit
+                    }
+                };
+                if (!selectedTestId) {
+                    alert('Please select a test for Reagents.');
+                    return;
+                }
+                if (!usageVolume || !usageUnit) {
+                    alert('Please enter usage per test (volume and unit).');
+                    return;
+                }
+            }
+
+            const newItem = {
+                name,
+                category: category || 'Uncategorized',
+                currentStock: initialStock,
+                minStock,
+                unitPrice,
+                unit,
+                supplier: supplier || '',
+                description: description || '',
+                createdAt: Date.now(), // Use a plain timestamp instead
+                createdBy: currentUser.email,
+                ...testInfo // Add test info if present
+            };
+
+
+
+            const itemsDocRef = db.collection('inventory_items').doc('items');
+            itemsDocRef.get().then(doc => {
+                let itemsArr = [];
+                if (doc.exists && Array.isArray(doc.data().items)) {
+                    itemsArr = doc.data().items;
+                }
+                // Assign a unique ID to the new item
+                newItem.id = Date.now().toString(); // or use a better unique ID if needed
+                itemsArr.push(newItem);
+                return itemsDocRef.set({ items: itemsArr });
+            }).then(() => {
+                addItemModal.hide();
+                document.getElementById('addItemForm').reset();
+                loadInventoryItems();
+            }).catch(error => {
+                console.error("Error saving item:", error);
+                alert('Error saving item. Please try again.');
+            });
+        }
+
+        // Open add process modal
+        function openAddProcessModal(type) {
+            if (!selectedItem) return;
+
+            document.getElementById('processType').value = type;
+            document.getElementById('processItemId').value = selectedItem.id;
+
+            // Set modal title
+            const modalTitle = document.getElementById('processModalTitle');
+            modalTitle.textContent = type === 'buy' ? 'Add Purchase' : 'Add Usage';
+
+            // Show/hide price fields based on process type
+            const priceContainer = document.getElementById('pricePerUnitContainer');
+            const totalContainer = document.getElementById('totalPriceContainer');
+
+            if (type === 'buy') {
+                priceContainer.style.display = 'block';
+                totalContainer.style.display = 'block';
+                document.getElementById('pricePerUnit').value = selectedItem.unitPrice || '';
+                calculateTotalPrice();
+            } else {
+                priceContainer.style.display = 'none';
+                totalContainer.style.display = 'none';
+            }
+
+            // Reset form and show modal
+            document.getElementById('addProcessForm').reset();
+            document.getElementById('processDate').valueAsDate = new Date();
+            addProcessModal.show();
+        }
+
+        // Calculate total price for buy process
+        function calculateTotalPrice() {
+            const quantity = parseFloat(document.getElementById('processQuantity').value) || 0;
+            const pricePerUnit = parseFloat(document.getElementById('pricePerUnit').value) || 0;
+            const totalPrice = quantity * pricePerUnit;
+
+            // Show total price rounded to 2 decimals
+            document.getElementById('totalPrice').value = totalPrice.toFixed(2);
+        }
+
+        // Save process (buy or use)
+        async function saveProcess() {
+            const type = document.getElementById('processType').value;
+            const itemId = document.getElementById('processItemId').value;
+            const date = new Date(document.getElementById('processDate').value);
+            const quantity = parseInt(document.getElementById('processQuantity').value);
+            const notes = document.getElementById('processNotes').value.trim();
+            const pricePerUnit = type === 'buy' ? parseFloat(document.getElementById('pricePerUnit').value) : null;
+            const totalPrice = type === 'buy' ? parseFloat(document.getElementById('totalPrice').value) : null;
+
+            if (!itemId || isNaN(quantity) || quantity <= 0 || !date) {
+                alert('Please fill in all required fields with valid values.');
+                return;
+            }
+            if (type === 'buy' && (isNaN(pricePerUnit) || pricePerUnit <= 0)) {
+                alert('Please enter a valid price per unit.');
+                return;
+            }
+
+            // 1. Save process in a new collection
+            const process = {
+                type,
+                itemId,
+                quantity,
+                date: firebase.firestore.Timestamp.fromDate(date),
+                notes: notes || 'No notes provided',
+                createdBy: currentUser.email,
+                createdAt: Date.now()
+            };
+            if (type === 'buy') {
+                process.pricePerUnit = pricePerUnit;
+                process.totalPrice = totalPrice;
+            }
+
+            try {
+                await db.collection('inventory_processes').add(process);
+
+                // 2. Update the item in the array in inventory_items/items
+                const itemsDocRef = db.collection('inventory_items').doc('items');
+                const docSnap = await itemsDocRef.get();
+                if (!docSnap.exists || !Array.isArray(docSnap.data().items)) {
+                    throw new Error("Inventory items document not found!");
+                }
+                let itemsArr = docSnap.data().items;
+                const idx = itemsArr.findIndex(item => item.id === itemId);
+                if (idx === -1) throw new Error("Item not found!");
+
+                // Update stock and price
+                if (type === 'buy') {
+                    itemsArr[idx].currentStock = (itemsArr[idx].currentStock || 0) + quantity;
+                    if (pricePerUnit) itemsArr[idx].unitPrice = pricePerUnit;
+                } else {
+                    if ((itemsArr[idx].currentStock || 0) < quantity) {
+                        alert('Not enough stock available!');
+                        return;
+                    }
+                    itemsArr[idx].currentStock -= quantity;
+                }
+                await itemsDocRef.set({ items: itemsArr });
+
+                addProcessModal.hide();
+                loadItemProcesses(itemId);
+                loadInventoryItems();
+            } catch (error) {
+                console.error("Error saving process:", error);
+                alert(`Error saving process: ${error.message || error}`);
+            }
+        }
+
+        // Load processes for a specific item
+        function loadItemProcesses(itemId) {
+            db.collection('inventory_processes')
+                .where('itemId', '==', itemId)
+                .orderBy('date', 'desc')
+                .get()
+                .then(snapshot => {
+                    processesList.innerHTML = '';
+
+                    if (snapshot.empty) {
+                        processesList.innerHTML = `
+                    <div class="alert alert-info">
+                        No processes recorded for this item yet.
+                    </div>
+                `;
+                        return;
+                    }
+
+                    snapshot.forEach(doc => {
+                        const process = doc.data();
+                        process.id = doc.id;
+
+                        const processElement = document.createElement('div');
+                        processElement.className = 'list-group-item process-card mb-2';
+
+                        const isBuyProcess = process.type === 'buy';
+                        const sign = isBuyProcess ? '+' : '-';
+                        const textClass = isBuyProcess ? 'process-type-buy' : 'process-type-use';
+                        const icon = isBuyProcess ? 'fa-cart-plus' : 'fa-syringe';
+
+                        processElement.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas ${icon} me-2 ${textClass}"></i>
+                            <span class="fw-bold">${process.type === 'buy' ? 'Purchase' : 'Usage'}</span>
+                            <span class="process-date ms-2">
+                                ${formatDate(process.date?.toDate())}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="process-amount ${textClass}">
+                                ${sign}${process.quantity} ${selectedItem.unit || ''}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        ${process.notes || 'No notes provided'}
+                    </div>
+                    ${process.type === 'buy' ? `
+                        <div class="mt-2 text-muted">
+                            Price: EGP${process.pricePerUnit?.toFixed(2) || '0.00'} per unit
+                            (Total: EGP${process.totalPrice?.toFixed(2) || '0.00'})
+                        </div>
+                    ` : ''}
+                    <div class="mt-2 d-flex justify-content-end">
+                        <button class="btn btn-sm btn-outline-danger delete-process-btn" data-id="${process.id}">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+
+                        processesList.appendChild(processElement);
+                    });
+
+                    // Add event listeners to delete buttons
+                    document.querySelectorAll('.delete-process-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const processId = e.currentTarget.getAttribute('data-id');
+                            deleteProcess(processId, itemId);
+                        });
+                    });
+                })
+                .catch(error => {
+                    console.error("Error loading processes:", error);
+                    processesList.innerHTML = `
+                <div class="alert alert-danger">
+                    Error loading processes. Please try again.
+                </div>
+            `;
+                });
+        }
+
+        // Delete a process and adjust stock
+        async function deleteProcess(processId, itemId) {
+            if (!selectedItem || !confirm('Are you sure you want to delete this process? This will adjust the item stock.')) {
+                return;
+            }
+            try {
+                // Get the process
+                const processDoc = await db.collection('inventory_processes').doc(processId).get();
+                if (!processDoc.exists) throw new Error("Process not found!");
+                const process = processDoc.data();
+
+                // Update the item in the array
+                const itemsDocRef = db.collection('inventory_items').doc('items');
+                const docSnap = await itemsDocRef.get();
+                if (!docSnap.exists || !Array.isArray(docSnap.data().items)) {
+                    throw new Error("Inventory items document not found!");
+                }
+                let itemsArr = docSnap.data().items;
+                const idx = itemsArr.findIndex(item => item.id === itemId);
+                if (idx === -1) throw new Error("Item not found!");
+
+                // Adjust stock based on process type
+                if (process.type === 'buy') {
+                    itemsArr[idx].currentStock -= process.quantity;
+                } else {
+                    itemsArr[idx].currentStock += process.quantity;
+                }
+                if (itemsArr[idx].currentStock < 0) {
+                    alert("Cannot delete process as it would result in negative stock!");
+                    return;
+                }
+                await itemsDocRef.set({ items: itemsArr });
+
+                // Delete the process
+                await db.collection('inventory_processes').doc(processId).delete();
+
+                loadItemProcesses(itemId);
+                loadInventoryItems();
+            } catch (error) {
+                console.error("Error deleting process:", error);
+                alert(`Error deleting process: ${error.message || error}`);
+            }
+        }
+        // Edit an item
+        function editItem(itemId) {
+            selectedItem = inventoryItems.find(item => item.id === itemId);
+
+            if (!selectedItem) return;
+
+            // Show the details card and switch to edit tab
+            itemDetailsCard.style.display = 'block';
+            document.getElementById('selectedItemName').textContent = `Edit ${selectedItem.name}`;
+
+            // Fill the edit form
+            document.getElementById('editItemName').value = selectedItem.name;
+            document.getElementById('editItemCategory').value = selectedItem.category || '';
+            document.getElementById('editMinStock').value = selectedItem.minStock;
+            document.getElementById('editUnitPrice').value = selectedItem.unitPrice;
+            document.getElementById('editUnit').value = selectedItem.unit || '';
+            document.getElementById('editDescription').value = selectedItem.description || '';
+
+            // Switch to edit tab
+            const editTab = document.getElementById('edit-tab');
+            const editTabInstance = new bootstrap.Tab(editTab);
+            editTabInstance.show();
+
+            // Scroll to details card
+            itemDetailsCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+
+        async function updateItem() {
+            if (!selectedItem) return;
+
+            const name = document.getElementById('editItemName').value.trim();
+            const category = document.getElementById('editItemCategory').value.trim();
+            const minStock = parseInt(document.getElementById('editMinStock').value);
+            const unitPrice = parseFloat(document.getElementById('editUnitPrice').value);
+            const unit = document.getElementById('editUnit').value.trim();
+            const description = document.getElementById('editDescription').value.trim();
+
+            if (!name || isNaN(minStock) || isNaN(unitPrice) || !unit) {
+                alert('Please fill in all required fields with valid values.');
+                return;
+            }
+
+            const updates = {
+                name,
+                category: category || 'Uncategorized',
+                minStock,
+                unitPrice,
+                unit,
+                description: description || '',
+                updatedAt: Date.now(),
+                updatedBy: currentUser.email
+            };
+
+            try {
+                const itemsDocRef = db.collection('inventory_items').doc('items');
+                const docSnap = await itemsDocRef.get();
+                if (!docSnap.exists || !Array.isArray(docSnap.data().items)) {
+                    throw new Error("Inventory items document not found!");
+                }
+                let itemsArr = docSnap.data().items;
+                const idx = itemsArr.findIndex(item => item.id === selectedItem.id);
+                if (idx === -1) throw new Error("Item not found!");
+
+                itemsArr[idx] = { ...itemsArr[idx], ...updates };
+
+                await itemsDocRef.set({ items: itemsArr });
+
+                loadInventoryItems();
+                showItemDetails(selectedItem.id);
+
+                // Switch back to processes tab
+                const processesTab = document.getElementById('processes-tab');
+                const processesTabInstance = new bootstrap.Tab(processesTab);
+                processesTabInstance.show();
+            } catch (error) {
+                console.error("Error updating item:", error);
+                alert('Error updating item. Please try again.');
+            }
+        }
+
+
+
+
+
+
+
+
+        // Sample Counters Modal logic
+        const sampleCountersBtn = document.getElementById('sampleCountersBtn');
+        const sampleCountersModal = new bootstrap.Modal(document.getElementById('sampleCountersModal'));
+        const sampleCountersTableContainer = document.getElementById('sampleCountersTableContainer');
+
+        sampleCountersBtn.addEventListener('click', async () => {
+            sampleCountersTableContainer.innerHTML = '<div class="text-center my-3"><div class="spinner-border"></div> Loading...</div>';
+            sampleCountersModal.show();
+
+            try {
+                const snapshot = await db.collection('sample_counters').get();
+                if (snapshot.empty) {
+                    sampleCountersTableContainer.innerHTML = '<div class="alert alert-info">No sample counters found.</div>';
+                    return;
+                }
+
+                let rows = '';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    rows += `
+                <tr>
+                    <td>${data.sampleType || '-'}</td>
+                    <td>${data.branchCode || '-'}</td>
+                    <td>${data.count || 0}</td>
+                    <td>${data.lastUpdated && data.lastUpdated.toDate ? data.lastUpdated.toDate().toLocaleString() : '-'}</td>
+                </tr>
+            `;
+                });
+
+                sampleCountersTableContainer.innerHTML = `
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Sample Type</th>
+                            <th>Branch</th>
+                            <th>Counter</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+            </div>
+        `;
+            } catch (error) {
+                sampleCountersTableContainer.innerHTML = '<div class="alert alert-danger">Error loading counters.</div>';
+                console.error(error);
+            }
+        });
+
+        function loadSuppliersDropdown() {
+            const supplierSelect = document.getElementById('supplierSelect');
+            supplierSelect.innerHTML = '<option value="">Select Supplier...</option>';
+            db.collection('suppliers').orderBy('companyName').get()
+                .then(snapshot => {
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        const option = document.createElement('option');
+                        option.value = data.companyName;
+                        option.textContent = data.companyName + (data.ownerName ? ` (${data.ownerName})` : '');
+                        supplierSelect.appendChild(option);
+                    });
+                })
+                .catch(error => {
+                    console.error("Error loading suppliers:", error);
+                });
+        }
+
+
+        const sampleCounterFromDate = document.getElementById('sampleCounterFromDate');
+        const sampleCounterToDate = document.getElementById('sampleCounterToDate');
+        const filterSampleCountersBtn = document.getElementById('filterSampleCountersBtn');
+        const sampleCountersModalEl = document.getElementById('sampleCountersModal');
+
+
+        // Set default to today
+        function setDefaultSampleCounterDates() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+            sampleCounterFromDate.value = todayStr;
+            sampleCounterToDate.value = todayStr;
+        }
+
+        // Helper to get start/end of day
+        function getDayRange(dateStr) {
+            const start = new Date(dateStr + 'T00:00:00');
+            const end = new Date(dateStr + 'T23:59:59');
+            return [start, end];
+        }
+
+        // Load and filter sample counters
+        async function loadSampleCounters() {
+            sampleCountersTableContainer.innerHTML = '<div class="text-center my-3"><div class="spinner-border"></div> Loading...</div>';
+
+            let fromDate = sampleCounterFromDate.value;
+            let toDate = sampleCounterToDate.value;
+
+            let fromTimestamp = null, toTimestamp = null;
+            if (fromDate) fromTimestamp = firebase.firestore.Timestamp.fromDate(getDayRange(fromDate)[0]);
+            if (toDate) toTimestamp = firebase.firestore.Timestamp.fromDate(getDayRange(toDate)[1]);
+
+            try {
+                let query = db.collection('sample_counters');
+                // Only filter if both dates are set
+                if (fromTimestamp && toTimestamp) {
+                    query = query.where('lastUpdated', '>=', fromTimestamp).where('lastUpdated', '<=', toTimestamp);
+                }
+                const snapshot = await query.get();
+                if (snapshot.empty) {
+                    sampleCountersTableContainer.innerHTML = '<div class="alert alert-info">No sample counters found for this period.</div>';
+                    return;
+                }
+
+                let rows = '';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    rows += `
+                <tr>
+                    <td>${data.sampleType || '-'}</td>
+                    <td>${data.branchCode || '-'}</td>
+                    <td>${data.count || 0}</td>
+                    <td>${data.lastUpdated && data.lastUpdated.toDate ? data.lastUpdated.toDate().toLocaleString() : '-'}</td>
+                </tr>
+            `;
+                });
+
+                sampleCountersTableContainer.innerHTML = `
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Sample Type</th>
+                            <th>Branch</th>
+                            <th>Counter</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+            </div>
+        `;
+            } catch (error) {
+                sampleCountersTableContainer.innerHTML = '<div class="alert alert-danger">Error loading counters.</div>';
+                console.error(error);
+            }
+        }
+
+        // Filter button event
+        filterSampleCountersBtn.addEventListener('click', loadSampleCounters);
+
+        // Also reload when modal opens
+        sampleCountersBtn.addEventListener('click', () => {
+            setDefaultSampleCounterDates();
+            sampleCountersModal.show();
+            loadSampleCounters();
+        });
+
+
+
+
+
+
+
+
+        // Monthly Consumption Variables
+        const monthlyconsumptionBtn = document.getElementById('monthlyconsumptionBtn');
+        const monthlyConsumptionModal = new bootstrap.Modal(document.getElementById('monthlyConsumptionModal'));
+        const editConsumptionModal = new bootstrap.Modal(document.getElementById('editConsumptionModal'));
+        const consumptionMonth = document.getElementById('consumptionMonth');
+        const consumptionItemsList = document.getElementById('consumptionItemsList');
+        const addConsumptionItemBtn = document.getElementById('addConsumptionItemBtn');
+        const saveMonthlyConsumptionBtn = document.getElementById('saveMonthlyConsumptionBtn');
+        const monthlyConsumptionsTable = document.getElementById('monthlyConsumptionsTable');
+
+        // Array to store custom consumption items from saved_consumption document
+        let customConsumptionItems = [];
+        let consumptionItems = [];
+
+        // Initialize consumption dropdown with saved items
+        async function initializeConsumptionDropdown() {
+            try {
+                // Load custom items from saved_consumption document
+                const savedDoc = await db.collection('Inventory.html').doc('saved_consumption').get();
+                if (savedDoc.exists && savedDoc.data().consumption_Arr) {
+                    customConsumptionItems = savedDoc.data().consumption_Arr;
+                }
+
+                // Update dropdown options everywhere
+                updateConsumptionDropdowns();
+            } catch (error) {
+                console.error("Error loading consumption items:", error);
+            }
+        }
+
+        // Update all consumption dropdowns with combined items
+        function updateConsumptionDropdowns() {
+            const defaultOptions = [
+                "كهرباء", "غاز", "مياه", "إنترنت", "منظفات", "كيماويات", "مواد معملية",
+                "صيانة أجهزة", "رواتب وأجور", "مصاريف إدارية", "Outsourcing (تحاليل لمعامل خارجية)", "أخرى"
+            ];
+
+            // Combine default options with custom items
+            const allOptions = [...defaultOptions, ...customConsumptionItems];
+
+            // Update main consumption dropdown
+            const selectElements = document.querySelectorAll('select[id*="consumptionType"], select[data-type="type"]');
+
+            selectElements.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">Select item...</option>';
+
+                allOptions.forEach(option => {
+                    const optElement = document.createElement('option');
+                    optElement.value = option;
+                    optElement.textContent = option;
+                    if (option === currentValue) {
+                        optElement.selected = true;
+                    }
+                    select.appendChild(optElement);
+                });
+
+                // Add "Other" option if not present
+                if (!allOptions.includes("أخرى")) {
+                    const otherOpt = document.createElement('option');
+                    otherOpt.value = "أخرى";
+                    otherOpt.textContent = "أخرى";
+                    select.appendChild(otherOpt);
+                }
+            });
+        }
+
+        // Call this when opening the Monthly Consumption modal
+        monthlyconsumptionBtn.addEventListener('click', async () => {
+            await initializeConsumptionDropdown();
+            consumptionMonth.value = '';
+            consumptionItems = [];
+            renderConsumptionItems();
+            monthlyConsumptionsTable.innerHTML = '';
+            monthlyConsumptionModal.show();
+        });
+
+        // Add new consumption item row
+        addConsumptionItemBtn.addEventListener('click', () => {
+            consumptionItems.push({
+                type: '',
+                customType: '',
+                cost: '',
+                addedDay: '',
+                notes: ''
+            });
+            renderConsumptionItems();
+        });
+
+        // Enhanced render function
+        function renderConsumptionItems() {
+            consumptionItemsList.innerHTML = '';
+
+            if (consumptionItems.length === 0) {
+                consumptionItemsList.innerHTML = `
+            <div class="alert alert-info">
+                No items added yet. Click "Add Item" to start.
+            </div>
+        `;
+                return;
+            }
+
+            consumptionItems.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'consumption-item-edit mb-3';
+
+                // Create options HTML
+                const allOptions = [
+                    "كهرباء", "غاز", "مياه", "إنترنت", "منظفات", "كيماويات", "مواد معملية",
+                    "صيانة أجهزة", "رواتب وأجور", "مصاريف إدارية", "Outsourcing (تحاليل لمعامل خارجية)",
+                    ...customConsumptionItems, "أخرى"
+                ];
+
+                let optionsHtml = allOptions.map(opt =>
+                    `<option value="${opt}" ${item.type === opt ? 'selected' : ''}>${opt}</option>`
+                ).join('');
+
+                // Custom input for "Other" or custom items
+                const showCustomInput = item.type === "أخرى" || customConsumptionItems.includes(item.type);
+
+                row.innerHTML = `
+            <div class="row align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Item Type</label>
+                    <select class="form-select" data-idx="${idx}" data-type="type">
+                        <option value="">Select item...</option>
+                        ${optionsHtml}
+                    </select>
+                    ${showCustomInput ? `
+                        <input type="text" class="form-control mt-2" placeholder="Type item name..." 
+                               value="${item.customType || item.type || ''}" 
+                               data-idx="${idx}" data-type="customType">
+                    ` : ''}
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label">Cost (EGP)</label>
+                    <input type="number" class="form-control" placeholder="Cost" 
+                           value="${item.cost || ''}" data-idx="${idx}" data-type="cost" min="0" step="any">
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" value="${item.addedDay || ''}" 
+                           data-idx="${idx}" data-type="addedDay" 
+                           min="${consumptionMonth.value}-01" max="${consumptionMonth.value}-31">
+                </div>
+                
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn btn-danger btn-sm w-100" data-idx="${idx}" data-action="remove">
+                        <i class="fas fa-trash"></i> Remove
+                    </button>
+                </div>
+            </div>
+            
+            ${item.notes ? `
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <small class="text-muted">Notes: ${item.notes}</small>
+                    </div>
+                </div>
+            ` : ''}
+        `;
+
+                consumptionItemsList.appendChild(row);
+            });
+
+            // Add event listeners
+            consumptionItemsList.querySelectorAll('select, input').forEach(el => {
+                el.addEventListener('input', e => {
+                    const idx = +e.target.getAttribute('data-idx');
+                    const type = e.target.getAttribute('data-type');
+                    consumptionItems[idx][type] = e.target.value;
+
+                    if (type === 'type') {
+                        renderConsumptionItems(); // Re-render to show/hide custom input
+                    }
+                });
+            });
+
+            consumptionItemsList.querySelectorAll('button[data-action="remove"]').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    const idx = +btn.getAttribute('data-idx');
+                    consumptionItems.splice(idx, 1);
+                    renderConsumptionItems();
+                });
+            });
+        }
+
+        // Save new custom item to inventory collection
+        async function saveCustomConsumptionItem(itemName) {
+            try {
+                if (!itemName.trim()) return;
+
+                // Check if item already exists
+                if (customConsumptionItems.includes(itemName)) return;
+
+                // Add to local array
+                customConsumptionItems.push(itemName);
+
+                // Save to Firestore
+                await db.collection('Inventory.html').doc('saved_consumption').set({
+                    consumption_Arr: customConsumptionItems,
+                    lastUpdated: Date.now()
+                }, { merge: true });
+
+                // Update dropdowns
+                updateConsumptionDropdowns();
+
+                console.log(`Saved new consumption item: ${itemName}`);
+                return true;
+            } catch (error) {
+                console.error("Error saving custom consumption item:", error);
+                return false;
+            }
+        }
+
+        // Load monthly consumptions table
+        async function loadMonthlyConsumptionsTable(monthVal) {
+            const branch = document.getElementById('branchFilter')?.value || null;
+
+            try {
+                const itemsRef = db.collection('monthly_consumption')
+                    .doc(monthVal)
+                    .collection('items');
+
+                const itemsSnap = await itemsRef.orderBy('addedDay', 'asc').get();
+
+                if (itemsSnap.empty) {
+                    monthlyConsumptionsTable.innerHTML = `
+                <div class="alert alert-info">
+                    No consumption items found for ${monthVal}
+                </div>
+            `;
+                    return;
+                }
+
+                let rows = '';
+
+                // Collect refund statuses for all items
+                const refundChecks = [];
+
+                itemsSnap.forEach(doc => {
+                    const data = doc.data();
+                    const displayName = data.type === "أخرى" ? (data.customType || data.type) : data.type;
+                    const date = data.addedDay ||
+                        (data.savedAt && data.savedAt.toDate ?
+                            data.savedAt.toDate().toLocaleDateString('en-CA') : '-');
+
+                    refundChecks.push({
+                        docId: doc.id,
+                        data: data,
+                        date: date,
+                        displayName: displayName
+                    });
+                });
+
+                // Check refund status for all items
+                const refundStatuses = await Promise.all(refundChecks.map(async (item) => {
+                    if (!branch || !item.date) return false;
+
+                    try {
+                        // Check in refunds array (new structure)
+                        const refundsDoc = await db.collection('total_cash').doc('refunds1').get();
+                        if (refundsDoc.exists && refundsDoc.data().refunds_Arr) {
+                            const refunds = refundsDoc.data().refunds_Arr;
+                            const refundExists = refunds.some(refund =>
+                                refund.amount === Number(item.data.cost) &&
+                                refund.reason === `Refunded consumption: ${item.displayName}` &&
+                                refund.date === item.date &&
+                                refund.branch === branch
+                            );
+                            if (refundExists) return true;
+                        }
+
+                        // Also check in old structure (if you have it)
+                        const oldRefundRef = db.collection('total_cash')
+                            .doc('refunds')
+                            .collection('branches')
+                            .doc(branch)
+                            .collection('dates')
+                            .doc(item.date)
+                            .collection('refunds');
+
+                        const oldRefundSnap = await oldRefundRef
+                            .where('amount', '==', Number(item.data.cost))
+                            .where('reason', '==', `Refunded consumption: ${item.displayName}`)
+                            .limit(1)
+                            .get();
+
+                        return !oldRefundSnap.empty;
+
+                    } catch (error) {
+                        console.error("Error checking refund status:", error);
+                        return false;
+                    }
+                }));
+
+                // Generate rows with refund status
+                refundChecks.forEach((item, idx) => {
+                    const isRefunded = refundStatuses[idx];
+                    const refundBtnClass = isRefunded ? 'btn-success' : 'btn-warning';
+                    const refundBtnTitle = isRefunded ? 'Already Refunded' : 'Mark as Refunded';
+
+                    rows += `
+                <tr data-id="${item.docId}" data-month="${monthVal}">
+                    <td>${item.displayName}</td>
+                    <td>${item.date}</td>
+                    <td>${item.data.cost}</td>
+                    <td>${item.data.notes || '-'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary edit-consumption-btn" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger delete-consumption-btn" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <button class="btn btn-sm ${refundBtnClass} refund-consumption-btn" 
+                                title="${refundBtnTitle}" ${isRefunded ? 'disabled' : ''}>
+                            <i class="fas fa-undo"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+                });
+
+                monthlyConsumptionsTable.innerHTML = `
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Item</th>
+                            <th>Date</th>
+                            <th>Cost (EGP)</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+                // Add event listeners for edit buttons
+                monthlyConsumptionsTable.querySelectorAll('.edit-consumption-btn').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const tr = this.closest('tr');
+                        const docId = tr.getAttribute('data-id');
+                        const month = tr.getAttribute('data-month');
+                        openEditConsumptionModal(month, docId);
+                    });
+                });
+
+                // Add event listeners for delete buttons
+                monthlyConsumptionsTable.querySelectorAll('.delete-consumption-btn').forEach(btn => {
+                    btn.addEventListener('click', async function () {
+                        const tr = this.closest('tr');
+                        const docId = tr.getAttribute('data-id');
+                        const month = tr.getAttribute('data-month');
+
+                        if (confirm('Are you sure you want to delete this consumption item?')) {
+                            try {
+                                await db.collection('monthly_consumption')
+                                    .doc(month)
+                                    .collection('items')
+                                    .doc(docId)
+                                    .delete();
+
+                                await loadMonthlyConsumptionsTable(month);
+                                alert('Item deleted successfully');
+                            } catch (error) {
+                                alert('Error deleting item');
+                                console.error(error);
+                            }
+                        }
+                    });
+                });
+
+                // Add event listeners for refund buttons
+                monthlyConsumptionsTable.querySelectorAll('.refund-consumption-btn:not([disabled])').forEach(btn => {
+                    btn.addEventListener('click', async function () {
+                        const tr = this.closest('tr');
+                        const docId = tr.getAttribute('data-id');
+                        const month = tr.getAttribute('data-month');
+                        const branch = document.getElementById('branchFilter')?.value;
+
+                        if (!branch) {
+                            alert('Please select a branch first');
+                            return;
+                        }
+
+                        try {
+                            // Get consumption item data
+                            const docRef = db.collection('monthly_consumption')
+                                .doc(month)
+                                .collection('items')
+                                .doc(docId);
+
+                            const docSnap = await docRef.get();
+                            if (!docSnap.exists) {
+                                alert('Item not found');
+                                return;
+                            }
+
+                            const data = docSnap.data();
+                            const displayName = data.type === "أخرى" ? (data.customType || data.type) : data.type;
+                            const date = data.addedDay ||
+                                (data.savedAt && data.savedAt.toDate ?
+                                    data.savedAt.toDate().toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
+
+                            if (confirm(`Mark "${displayName}" (${data.cost} EGP) as refunded?`)) {
+                                // Create refund object
+                                const now = new Date();
+                                const refundObj = {
+                                    amount: Number(data.cost),
+                                    reason: `Refunded consumption: ${displayName}`,
+                                    branch: branch,
+                                    date: date,
+                                    consumptionMonth: month,
+                                    consumptionId: docId,
+                                    createdBy: currentUser.email,
+                                    create_At: firebase.firestore.Timestamp.fromDate(now)
+                                };
+
+                                // Add to refunds array (using the new structure)
+                                const refundsDocRef = db.collection('total_cash').doc('refunds1');
+                                await refundsDocRef.set({
+                                    refunds_Arr: firebase.firestore.FieldValue.arrayUnion(refundObj),
+                                    lastUpdated: Date.now()
+                                }, { merge: true });
+
+                                // Update the button to show it's refunded
+                                btn.classList.remove('btn-warning');
+                                btn.classList.add('btn-success');
+                                btn.disabled = true;
+                                btn.title = 'Already Refunded';
+
+                                alert('Refund recorded successfully!');
+                            }
+                        } catch (error) {
+                            console.error("Error processing refund:", error);
+                            alert('Error processing refund');
+                        }
+                    });
+                });
+
+            } catch (error) {
+                console.error("Error loading monthly consumptions:", error);
+                monthlyConsumptionsTable.innerHTML = `
+            <div class="alert alert-danger">
+                Error loading consumption data
+            </div>
+        `;
+            }
+        }
+
+        // Open edit consumption modal
+        async function openEditConsumptionModal(month, docId) {
+            try {
+                const docRef = db.collection('monthly_consumption')
+                    .doc(month)
+                    .collection('items')
+                    .doc(docId);
+
+                const docSnap = await docRef.get();
+
+                if (!docSnap.exists) {
+                    alert('Item not found');
+                    return;
+                }
+
+                const data = docSnap.data();
+
+                // Set form values
+                document.getElementById('editConsumptionId').value = docId;
+                document.getElementById('editConsumptionMonth').value = month;
+                document.getElementById('editConsumptionType').value = data.type || '';
+                document.getElementById('editConsumptionCustomType').value = data.customType || '';
+                document.getElementById('editConsumptionCost').value = data.cost || '';
+                document.getElementById('editConsumptionDate').value = data.addedDay || '';
+                document.getElementById('editConsumptionNotes').value = data.notes || '';
+
+                // Show/hide custom input
+                const customInput = document.getElementById('editConsumptionCustomType');
+                if (data.type === "أخرى" || customConsumptionItems.includes(data.type)) {
+                    customInput.style.display = 'block';
+                } else {
+                    customInput.style.display = 'none';
+                }
+
+                // Update dropdown options
+                updateConsumptionDropdowns();
+
+                // Show modal
+                editConsumptionModal.show();
+
+            } catch (error) {
+                console.error("Error loading consumption item for edit:", error);
+                alert('Error loading item details');
+            }
+        }
+
+        // Save edited consumption
+        document.getElementById('saveEditConsumptionBtn').addEventListener('click', async function () {
+            const docId = document.getElementById('editConsumptionId').value;
+            const month = document.getElementById('editConsumptionMonth').value;
+            const type = document.getElementById('editConsumptionType').value;
+            const customType = document.getElementById('editConsumptionCustomType').value;
+            const cost = document.getElementById('editConsumptionCost').value;
+            const date = document.getElementById('editConsumptionDate').value;
+            const notes = document.getElementById('editConsumptionNotes').value;
+
+            if (!type || !cost || !date) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            try {
+                const updateData = {
+                    type: type,
+                    cost: parseFloat(cost),
+                    addedDay: date,
+                    updatedAt: Date.now(),
+                    updatedBy: currentUser.email
+                };
+
+                if (type === "أخرى" && customType) {
+                    updateData.customType = customType;
+                    // Save custom item if it's new
+                    await saveCustomConsumptionItem(customType);
+                } else if (customConsumptionItems.includes(type)) {
+                    updateData.customType = type;
+                }
+
+                if (notes.trim()) {
+                    updateData.notes = notes.trim();
+                }
+
+                await db.collection('monthly_consumption')
+                    .doc(month)
+                    .collection('items')
+                    .doc(docId)
+                    .update(updateData);
+
+                editConsumptionModal.hide();
+                await loadMonthlyConsumptionsTable(month);
+                alert('Item updated successfully');
+
+            } catch (error) {
+                console.error("Error updating consumption item:", error);
+                alert('Error updating item');
+            }
+        });
+
+        // Event listener for month change
+        consumptionMonth.addEventListener('change', async () => {
+            const monthVal = consumptionMonth.value;
+            if (!monthVal) return;
+
+            await loadMonthlyConsumptionsTable(monthVal);
+            consumptionItems = [];
+            renderConsumptionItems();
+        });
+
+        // Save all consumption items (DO NOT CLOSE MODAL)
+        saveMonthlyConsumptionBtn.addEventListener('click', async () => {
+            const monthVal = consumptionMonth.value;
+            const branch = document.getElementById('branchFilter')?.value;
+
+            if (!monthVal) {
+                alert('Please select a month');
+                return;
+            }
+
+            if (!branch) {
+                alert('Please select a branch');
+                return;
+            }
+
+            // Validate items
+            const validItems = consumptionItems.filter(item =>
+                item.type && item.cost && !isNaN(item.cost) && item.addedDay
+            );
+
+            if (validItems.length === 0) {
+                alert('Please add at least one valid item with type, cost, and date');
+                return;
+            }
+
+            try {
+                // Show loading state
+                saveMonthlyConsumptionBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                saveMonthlyConsumptionBtn.disabled = true;
+
+                const batch = db.batch();
+                const monthRef = db.collection('monthly_consumption').doc(monthVal);
+                const itemsRef = monthRef.collection('items');
+
+                // Update month document
+                batch.set(monthRef, {
+                    month: monthVal,
+                    branch: branch,
+                    updatedAt: Date.now(),
+                    updatedBy: currentUser.email
+                }, { merge: true });
+
+                // Save custom items first
+                for (const item of validItems) {
+                    if (item.type === "أخرى" && item.customType) {
+                        await saveCustomConsumptionItem(item.customType);
+                    }
+                }
+
+                // Add each item
+                for (const item of validItems) {
+                    const itemData = {
+                        type: item.type,
+                        cost: parseFloat(item.cost),
+                        addedDay: item.addedDay,
+                        branch: branch,
+                        addedBy: currentUser.email,
+                        savedAt: Date.now()
+                    };
+
+                    // Handle custom types
+                    if (item.type === "أخرى" && item.customType) {
+                        itemData.customType = item.customType;
+                    } else if (customConsumptionItems.includes(item.type)) {
+                        itemData.customType = item.type;
+                    }
+
+                    if (item.notes && item.notes.trim()) {
+                        itemData.notes = item.notes.trim();
+                    }
+
+                    batch.set(itemsRef.doc(), itemData);
+                }
+
+                await batch.commit();
+
+                // Reset form
+                consumptionItems = [];
+                renderConsumptionItems();
+
+                // Reload the table to show newly added items
+                await loadMonthlyConsumptionsTable(monthVal);
+
+                // Update dropdowns with any new custom items
+                await initializeConsumptionDropdown();
+
+                // Show success message
+                alert(`${validItems.length} consumption items saved successfully!`);
+
+            } catch (error) {
+                console.error("Error saving consumptions:", error);
+                alert('Error saving consumption items. Please try again.');
+            } finally {
+                // Reset button state
+                saveMonthlyConsumptionBtn.innerHTML = 'Save All';
+                saveMonthlyConsumptionBtn.disabled = false;
+            }
+        });
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initializeConsumptionDropdown();
+
+            // Also add event listener for type change in edit modal
+            document.getElementById('editConsumptionType').addEventListener('change', function () {
+                const customInput = document.getElementById('editConsumptionCustomType');
+                if (this.value === "أخرى" || customConsumptionItems.includes(this.value)) {
+                    customInput.style.display = 'block';
+                } else {
+                    customInput.style.display = 'none';
+                }
+            });
+        });
+        const testCounterFromDate = document.getElementById('testCounterFromDate');
+        const testCounterToDate = document.getElementById('testCounterToDate');
+        const filterTestCountersBtn = document.getElementById('filterTestCountersBtn');
+        const testSampleCountersModalEl = document.getElementById('testSampleCountersModal');
+        const testSampleCountersModal = new bootstrap.Modal(testSampleCountersModalEl);
+
+
+        // Set default to today
+        function setDefaultTestCounterDates() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+            testCounterFromDate.value = todayStr;
+            testCounterToDate.value = todayStr;
+        }
+        testSampleCountersBtn.addEventListener('click', () => {
+            setDefaultTestCounterDates();
+        });
+
+        // Helper to get start/end of day
+        function getDayRange(dateStr) {
+            const start = new Date(dateStr + 'T00:00:00');
+            const end = new Date(dateStr + 'T23:59:59');
+            return [start, end];
+        }
+
+        // Load and filter counters
+        async function loadTestSampleCounters() {
+            testSampleCountersTableContainer.innerHTML = '<div class="text-center my-3"><div class="spinner-border"></div> Loading...</div>';
+
+            let fromDate = testCounterFromDate.value;
+            let toDate = testCounterToDate.value;
+
+            let fromTimestamp = null, toTimestamp = null;
+            if (fromDate) fromTimestamp = firebase.firestore.Timestamp.fromDate(getDayRange(fromDate)[0]);
+            if (toDate) toTimestamp = firebase.firestore.Timestamp.fromDate(getDayRange(toDate)[1]);
+
+            try {
+                let query = db.collection('tests_sample_counter');
+                // Only filter if both dates are set
+                if (fromTimestamp && toTimestamp) {
+                    query = query.where('lastUpdated', '>=', fromTimestamp).where('lastUpdated', '<=', toTimestamp);
+                }
+                const snapshot = await query.get();
+                if (snapshot.empty) {
+                    testSampleCountersTableContainer.innerHTML = '<div class="alert alert-info">No test sample counters found for this period.</div>';
+                    return;
+                }
+
+                let rows = '';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    rows += `
+                <tr>
+                    <td>${doc.id}</td>
+                    <td>${data.testName || '-'}</td>
+                    <td>${data.count || 0}</td>
+                    <td>${data.lastUpdated && data.lastUpdated.toDate ? data.lastUpdated.toDate().toLocaleString() : '-'}</td>
+                </tr>
+            `;
+                });
+
+                testSampleCountersTableContainer.innerHTML = `
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Test ID</th>
+                            <th>Test Name</th>
+                            <th>Counter</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+            </div>
+        `;
+            } catch (error) {
+                testSampleCountersTableContainer.innerHTML = '<div class="alert alert-danger">Error loading test counters.</div>';
+                console.error(error);
+            }
+        }
+
+        // Filter button event
+        filterTestCountersBtn.addEventListener('click', loadTestSampleCounters);
+
+        testSampleCountersBtn.addEventListener('click', () => {
+            setDefaultTestCounterDates();
+            testSampleCountersModal.show();
+            loadTestSampleCounters();
+        });
+
+
+        ////////////////////////////
+
+
+        // Add elements for test dropdown and test ID input
+        const itemNameSelect = document.getElementById('itemNameSelect');
+        const addItemForm = document.getElementById('addItemForm');
+
+
+        const testDropdownDiv = document.createElement('div');
+        testDropdownDiv.className = 'mt-2';
+        testDropdownDiv.style.display = 'none';
+        testDropdownDiv.innerHTML = `
+    <label for="testSelect" class="form-label">Select Test</label>
+    <select class="form-select" id="testSelect">
+        <option value="">Select Test...</option>
+    </select>
+    <input type="text" class="form-control mt-2" id="testIdInput" placeholder="Test ID" readonly style="display:none;">
+    <div id="usagePerTestDiv" style="display:none;" class="mt-2">
+        <label class="form-label">Usage per Test</label>
+        <div class="input-group">
+            <input type="number" class="form-control" id="usagePerTestVolume" min="0" step="any" placeholder="Volume">
+            <input type="text" class="form-control" id="usagePerTestUnit" placeholder="Unit (e.g., mL)">
+        </div>
+    </div>
+`;
+
+
+        // Insert after itemNameSelect
+        itemNameSelect.parentNode.appendChild(testDropdownDiv);
+
+        const testSelect = testDropdownDiv.querySelector('#testSelect');
+        const testIdInput = testDropdownDiv.querySelector('#testIdInput');
+        const usagePerTestDiv = testDropdownDiv.querySelector('#usagePerTestDiv');
+        const usagePerTestVolume = testDropdownDiv.querySelector('#usagePerTestVolume');
+        const usagePerTestUnit = testDropdownDiv.querySelector('#usagePerTestUnit');
+
+        // Show/hide test dropdown when itemName changes
+        itemNameSelect.addEventListener('change', async function () {
+            const manualInput = document.getElementById('itemNameManual');
+            if (this.value === 'Other') {
+                manualInput.style.display = 'block';
+                manualInput.required = true;
+                testDropdownDiv.style.display = 'none';
+            } else if (this.value === 'Reagents') {
+                manualInput.style.display = 'none';
+                manualInput.required = false;
+                testDropdownDiv.style.display = 'block';
+                testIdInput.style.display = 'none';
+
+                // Load tests from Firestore (one document)
+                testSelect.innerHTML = '<option value="">Loading...</option>';
+                const testsDoc = await db.collection('tests_list').doc('Tests.html').get();
+                let options = '<option value="">Select Test...</option>';
+                if (testsDoc.exists) {
+                    const testsObj = testsDoc.data();
+                    Object.entries(testsObj).forEach(([id, data]) => {
+                        options += `<option value="${id}" data-testid="${data.test_id || id}">${data.test_name || id}</option>`;
+                    });
+                }
+                testSelect.innerHTML = options;
+            } else {
+                manualInput.style.display = 'none';
+                manualInput.required = false;
+                testDropdownDiv.style.display = 'none';
+                testIdInput.style.display = 'none';
+            }
+        });
+
+        testSelect.addEventListener('change', function () {
+            const selectedOption = testSelect.options[testSelect.selectedIndex];
+            const testId = selectedOption.getAttribute('data-testid');
+            if (testSelect.value) {
+                testIdInput.value = testId || testSelect.value;
+                testIdInput.style.display = 'block';
+                usagePerTestDiv.style.display = 'block';
+            } else {
+                testIdInput.style.display = 'none';
+                usagePerTestDiv.style.display = 'none';
+            }
+        });
+
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEO Dashboard - DataLab.M.S Pro</title>
+    <link rel="icon" href="images/datalab_icon3.jpg" type="image/x-icon">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+
+    <script src="firebase_config.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --background-color: #f8fafc;
+            --card-background: #ffffff;
+            --text-main: #1e293b;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--background-color);
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-main);
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles (Simplified) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.25rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 16px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: #64748b;
+            text-decoration: none;
+            border-radius: 12px;
+            gap: 12px;
+        }
+
+        .sidebar-menu li.active a {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 32px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner-border text-primary"></div>
+    </div>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">DMS Pro</div>
+            <ul class="sidebar-menu">
+                <li><a href="Dashboard.html"><i class="fas fa-th-large"></i> <span
+                            id="sidebarDashboard">Dashboard</span></a></li>
+                <li class="active"><a href="CEO.html"><i class="fas fa-chart-line"></i> <span id="sidebarCeo">CEO
+                            Dashboard</span></a></li>
+                <li><a href="All-Patients.html"><i class="fas fa-users"></i> <span id="sidebarAllPatients">All
+                            Patients</span></a></li>
+                <li><a href="Contracts.html"><i class="fas fa-file-contract"></i> <span
+                            id="sidebarContracts">Contracts</span></a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 class="h2 fw-bold" id="pageTitle">Executive Overview</h1>
+                    <p class="text-muted" id="pageSubtitle">High-level insights across all laboratory branches</p>
+                </div>
+                <button class="btn btn-primary rounded-pill px-4" onclick="location.reload()">
+                    <i class="fas fa-sync-alt me-2"></i><span id="refreshBtn">Refresh Data</span>
+                </button>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label" id="totalRevLabel">Total Revenue (Estimated)</div>
+                    <div class="stat-val" id="totalRev">0 EGP</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label" id="totalPatientsLabel">Total Patients</div>
+                    <div class="stat-val" id="totalPatients">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label" id="totalBranchesLabel">Active Branches</div>
+                    <div class="stat-val" id="totalBranches">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label" id="pendingResultsLabel">Pending Results</div>
+                    <div class="stat-val" id="pendingResults">0</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3 class="h5 mb-4" id="branchPerformanceTitle">Branch Performance</h3>
+                    <canvas id="branchChart" height="250"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="h5 mb-4" id="ordersByStatusTitle">Orders by Status</h3>
+                    <canvas id="statusChart" height="250"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const db = firebase.firestore();
+
+        const translations = {
+            "en": {
+                "pageTitle": "Executive Overview",
+                "pageSubtitle": "High-level insights across all laboratory branches",
+                "refreshBtn": "Refresh Data",
+                "totalRevLabel": "Total Revenue (Estimated)",
+                "totalPatientsLabel": "Total Patients",
+                "totalBranchesLabel": "Active Branches",
+                "pendingResultsLabel": "Pending Results",
+                "branchPerformanceTitle": "Branch Performance",
+                "ordersByStatusTitle": "Orders by Status",
+                "sidebarDashboard": "Dashboard",
+                "sidebarCeo": "CEO Dashboard",
+                "sidebarAllPatients": "All Patients",
+                "sidebarContracts": "Contracts",
+                "chartRevLabel": "Revenue by Branch",
+                "statusRegistered": "Registered",
+                "statusCollected": "Collected",
+                "statusCompleted": "Completed"
+            },
+            "ar": {
+                "pageTitle": "نظرة عامة تنفيذية",
+                "pageSubtitle": "رؤى عالية المستوى عبر جميع فروع المختبر",
+                "refreshBtn": "تحديث البيانات",
+                "totalRevLabel": "إجمالي الإيرادات (تقديري)",
+                "totalPatientsLabel": "إجمالي المرضى",
+                "totalBranchesLabel": "الفروع النشطة",
+                "pendingResultsLabel": "نتائج معلقة",
+                "branchPerformanceTitle": "أداء الفروع",
+                "ordersByStatusTitle": "الطلبات حسب الحالة",
+                "sidebarDashboard": "لوحة التحكم",
+                "sidebarCeo": "لوحة المدير التنفيزي",
+                "sidebarAllPatients": "جميع المرضى",
+                "sidebarContracts": "التعاقدات",
+                "chartRevLabel": "الإيرادات حسب الفرع",
+                "statusRegistered": "مسجل",
+                "statusCollected": "تم الجمع",
+                "statusCompleted": "مكتمل"
+            }
+        };
+
+        function setLanguage(lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+            const langData = translations[lang];
+            for (const [id, value] of Object.entries(langData)) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = value;
+            }
+        }
+
+        async function loadAnalytics() {
+            const lang = localStorage.getItem('datalab-language') || 'en';
+            setLanguage(lang);
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            try {
+                const branchesSnap = await db.collection('branches').get();
+                document.getElementById('totalBranches').textContent = branchesSnap.size;
+
+                const recordsSnap = await db.collection('new_record').get();
+                let totalPatients = 0;
+                let totalRev = 0;
+                let pendingCount = 0;
+                const statusCounts = { registered: 0, collected: 0, completed: 0 };
+                const branchData = {};
+
+                recordsSnap.forEach(doc => {
+                    const data = doc.data();
+                    if (Array.isArray(data.patients)) {
+                        data.patients.forEach(patientObj => {
+                            Object.values(patientObj).forEach(p => {
+                                totalPatients++;
+                                if (Array.isArray(p.orders)) {
+                                    p.orders.forEach(o => {
+                                        totalRev += (o.total_paid || 0);
+                                        const status = (o.status || 'registered').toLowerCase();
+                                        if (status === 'completed') statusCounts.completed++;
+                                        else if (status === 'collected.html' || status === 'collected') statusCounts.collected++;
+                                        else statusCounts.registered++;
+
+                                        if (status !== 'completed') pendingCount++;
+
+                                        const branch = o.branch || 'Unknown';
+                                        branchData[branch] = (branchData[branch] || 0) + (o.total_paid || 0);
+                                    });
+                                }
+                            });
+                        });
+                    }
+                });
+
+                document.getElementById('totalPatients').textContent = totalPatients;
+                document.getElementById('totalRev').textContent = totalRev.toLocaleString() + (lang === 'ar' ? ' ج.م' : ' EGP');
+                document.getElementById('pendingResults').textContent = pendingCount;
+
+                renderCharts(branchData, statusCounts, lang);
+
+            } catch (error) {
+                console.error("Error loading analytics:", error);
+            } finally {
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+        }
+
+        function renderCharts(branchData, statusCounts, lang) {
+            const langData = translations[lang];
+            // Branch Chart
+            new Chart(document.getElementById('branchChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(branchData),
+                    datasets: [{
+                        label: langData.chartRevLabel,
+                        data: Object.values(branchData),
+                        backgroundColor: '#4f46e5',
+                        borderRadius: 8
+                    }]
+                }
+            });
+
+            // Status Chart
+            new Chart(document.getElementById('statusChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: [langData.statusRegistered, langData.statusCollected, langData.statusCompleted],
+                    datasets: [{
+                        data: [statusCounts.registered, statusCounts.collected, statusCounts.completed],
+                        backgroundColor: ['#f59e0b', '#3b82f6', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { cutout: '70%', plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            auth.onAuthStateChanged(user => {
+                if (user || localStorage.getItem('isPersonalUse') === 'true') {
+                    loadAnalytics();
+                } else {
+                    window.location.href = 'Login.html';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

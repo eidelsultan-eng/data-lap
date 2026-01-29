@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Patients - DataLab.M.S Pro</title>
+    <link rel="icon" href="images/datalab_icon3.jpg" type="image/x-icon">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-database-compat.js"></script>
+
+    <script src="firebase_config.js"></script>
+    <script src="permissions.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --background-color: #f8fafc;
+            --card-background: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles (Simplified from Dashboard) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #ffffff;
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 16px;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 4px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.2s;
+            gap: 12px;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: #f1f5f9;
+            color: var(--primary-color);
+        }
+
+        .sidebar-menu li.active a {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: var(--shadow);
+        }
+
+        .menu-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .page-title h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .page-title p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--card-background);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .icon-blue {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .icon-green {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+
+        .icon-purple {
+            background: #f5f3ff;
+            color: #8b5cf6;
+        }
+
+        .stat-info h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-info p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        /* Table Card */
+        .card {
+            background: var(--card-background);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 24px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 48px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            outline: none;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 0;
+        }
+
+        .table th {
+            background: #f8fafc;
+            padding: 16px 24px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table td {
+            padding: 20px 24px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .table tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .patient-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--primary-color);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .patient-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .patient-id {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .badge-gender {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid var(--border-color);
+        }
+
+        .action-btn:hover {
+            color: var(--primary-color);
+            background: #f1f5f9;
+            border-color: var(--primary-color);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">DMS Pro</div>
+                <button class="btn d-lg-none" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="Dashboard.html">
+                        <div class="menu-icon"><i class="fas fa-th-large"></i></div>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="All-Patients.html">
+                        <div class="menu-icon"><i class="fas fa-user-friends"></i></div>
+                        <span>All Patients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Patient-Request.html">
+                        <div class="menu-icon"><i class="fas fa-plus-circle"></i></div>
+                        <span>New Record</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Results.html">
+                        <div class="menu-icon"><i class="fas fa-file-medical"></i></div>
+                        <span>Results</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="Inventory.html">
+                        <div class="menu-icon"><i class="fas fa-boxes"></i></div>
+                        <span>Inventory</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="page-title">
+                    <h1>Patient Directory</h1>
+                    <p>Manage and view all registered patients in the system</p>
+                </div>
+                <div class="user-actions">
+                    <button class="btn btn-outline-primary rounded-pill px-4" onclick="location.reload()">
+                        <i class="fas fa-sync-alt me-2"></i>Refresh
+                    </button>
+                </div>
+            </header>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalPatientsCount">0</h3>
+                        <p>Total Patients</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-green">
+                        <i class="fas fa-male"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="maleCount">0</h3>
+                        <p>Male Patients</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-purple">
+                        <i class="fas fa-female"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="femaleCount">0</h3>
+                        <p>Female Patients</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" class="search-input" id="patientSearch"
+                            placeholder="Search by name, ID, or mobile number...">
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-primary rounded-pill px-4"
+                            onclick="window.location.href='Patient-Request.html'">
+                            <i class="fas fa-plus me-2"></i>Add Patient
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="table" id="patientsTable">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Age / Gender</th>
+                                <th>Mobile</th>
+                                <th>Last Order</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientsTableBody">
+                            <!-- Rows loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const db = firebase.firestore();
+        let allPatients = [];
+
+        async function loadPatients() {
+            showLoading(true);
+            try {
+                const patientMap = {};
+                const partsSnapshot = await db.collection('new_record').get();
+
+                partsSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    if (Array.isArray(data.patients)) {
+                        data.patients.forEach(patientObj => {
+                            Object.values(patientObj).forEach(p => {
+                                if (p.details && p.details.patient_id) {
+                                    const id = p.details.patient_id;
+                                    // Take the most recent data if duplicates exist
+                                    patientMap[id] = {
+                                        ...p.details,
+                                        orders: Array.isArray(p.orders) ? p.orders : []
+                                    };
+                                }
+                            });
+                        });
+                    }
+                });
+
+                allPatients = Object.values(patientMap).sort((a, b) => {
+                    // Sort by name or some default
+                    return (a.firstName || '').localeCompare(b.firstName || '');
+                });
+
+                renderPatients(allPatients);
+                updateStats(allPatients);
+
+            } catch (error) {
+                console.error("Error loading patients:", error);
+                alert("Failed to load patients. See console for details.");
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function renderPatients(patients) {
+            const tbody = document.getElementById('patientsTableBody');
+            tbody.innerHTML = '';
+
+            if (patients.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-5 text-muted">No patients found matches your search.</td></tr>';
+                return;
+            }
+
+            patients.forEach(p => {
+                const tr = document.createElement('tr');
+
+                const initials = (p.firstName ? p.firstName.charAt(0) : '?') + (p.secondName ? p.secondName.charAt(0) : '');
+                const fullName = `${p.title || ''} ${p.firstName || ''} ${p.secondName || ''} ${p.thirdName || ''}`.trim();
+
+                let lastOrderDate = 'No orders';
+                if (p.orders && p.orders.length > 0) {
+                    const latest = [...p.orders].sort((a, b) => {
+                        const dateA = a.order_date?.toDate ? a.order_date.toDate() : new Date(a.order_date);
+                        const dateB = b.order_date?.toDate ? b.order_date.toDate() : new Date(b.order_date);
+                        return dateB - dateA;
+                    })[0];
+                    const date = latest.order_date?.toDate ? latest.order_date.toDate() : new Date(latest.order_date);
+                    lastOrderDate = date.toLocaleDateString();
+                }
+
+                tr.innerHTML = `
+                    <td>
+                        <div class="patient-info">
+                            <div class="patient-avatar">${initials}</div>
+                            <div>
+                                <div class="patient-name">${fullName}</div>
+                                <div class="patient-id">ID: ${p.patient_id}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="fw-bold">${p.age_years || 0} Years</div>
+                        <span class="badge badge-gender">${p.gender || 'Unknown'}</span>
+                    </td>
+                    <td>
+                        <div class="text-muted"><i class="fas fa-phone-alt me-2"></i>${p.mobile || 'N/A'}</div>
+                    </td>
+                    <td>
+                        <div class="text-muted"><i class="fas fa-calendar-alt me-2"></i>${lastOrderDate}</div>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="Patient-Request.html?patientId=${p.patient_id}" class="action-btn" title="View/Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="Results.html?patientId=${p.patient_id}" class="action-btn" title="View Results">
+                                <i class="fas fa-list-alt"></i>
+                            </a>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateStats(patients) {
+            document.getElementById('totalPatientsCount').textContent = patients.length;
+            const male = patients.filter(p => p.gender?.toLowerCase() === 'male').length;
+            const female = patients.filter(p => p.gender?.toLowerCase() === 'female').length;
+            document.getElementById('maleCount').textContent = male;
+            document.getElementById('femaleCount').textContent = female;
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+        }
+
+        // Search logic
+        document.getElementById('patientSearch').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allPatients.filter(p => {
+                const name = `${p.firstName} ${p.secondName} ${p.thirdName}`.toLowerCase();
+                return name.includes(query) ||
+                    (p.patient_id && p.patient_id.toLowerCase().includes(query)) ||
+                    (p.mobile && p.mobile.includes(query));
+            });
+            renderPatients(filtered);
+        });
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadPatients);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataLab.M.S Pro - Collected Results</title>
+    <link rel="icon" href="images/datalab_icon3.jpg" type="image/x-icon">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .header-card {
+            background-color: #1a73e8;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .search-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f1f1f1;
+            border-radius: 8px;
+        }
+
+        .patient-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .patient-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .orders-container {
+            margin-top: 20px;
+        }
+
+        .order-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .order-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .order-date {
+            font-weight: 500;
+            color: #1a73e8;
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-collected {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .no-orders {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+
+        .badge-new {
+            background-color: #dc3545;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+                     <a class="btn btn-warning position-absolute start-0  ms-3" href="#"
+                onclick="history.back(); return false;">
+                <i class="fas fa-arrow-left"></i>
+                Back
+            </a>
+            <a class="navbar-brand" href="Dashboard.html">DataLab.M.S Pro</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-bell"></i></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="userProfile"><i class="fas fa-user"></i> <span
+                                id="userFullName">Loading...</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="userProfile"><i class="fas fa-building"></i> <span
+                                id="userBranchName">Branch Name</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="header-card d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="fas fa-vial"></i> Collected Results</h4>
+            <div>
+                <span class="badge bg-secondary me-2" id="ordersCount">0 orders</span>
+                <span class="badge badge-new" id="newOrdersBadge" style="display: none;">New!</span>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+    <!-- Replace the search section with the following: -->
+<div class="search-section d-flex align-items-center gap-2 flex-wrap">
+    <input type="text" id="searchInput" class="form-control"
+        placeholder="Search by order ID, patient name, or test..." style="min-width:180px;">
+    <input type="date" id="dateFrom" class="form-control" style="width:160px;" title="From Date">
+    <input type="date" id="dateTo" class="form-control" style="width:160px;" title="To Date">
+    <input type="time" id="timeFrom" class="form-control" style="width:120px;" title="From Time">
+    <input type="time" id="timeTo" class="form-control" style="width:120px;" title="To Time">
+    <select id="departmentFilter" class="form-select" style="width:180px;min-width:120px;">
+        <option value="">All Departments</option>
+    </select>
+    <button class="btn btn-primary" id="searchBtn"><i class="fas fa-search"></i> Search</button>
+</div>
+
+        <!-- Orders Section -->
+        <div class="orders-container">
+            <div id="ordersList">
+                <div class="text-center py-4">
+                    <i class="fas fa-spinner fa-spin"></i> Loading collected orders...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <script src="firebase_config.js"></script>
+    <script src="logout.js"></script>
+<script>
+    // DOM elements
+    const ordersList = document.getElementById('ordersList');
+    const ordersCount = document.getElementById('ordersCount');
+    const newOrdersBadge = document.getElementById('newOrdersBadge');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const dateFrom = document.getElementById('dateFrom');
+    const dateTo = document.getElementById('dateTo');
+    const timeFrom = document.getElementById('timeFrom');
+    const timeTo = document.getElementById('timeTo');
+    const departmentFilter = document.getElementById('departmentFilter');
+
+    // Current data
+    let allCollectedOrders = [];
+    let allPatientsForSearch = [];
+
+    auth.onAuthStateChanged((user) => {
+        if (user) {
+            fetchDoctorProfile(user.email);
+        } else {
+            window.location.href = 'Login.html';
+        }
+    });
+
+    let currentUserPermissions = [];
+    let currentUserBranch = null;
+
+    // Fetch doctor's profile and permissions
+    function fetchDoctorProfile(email) {
+        db.collection('employees').doc(email).get()
+            .then((doc) => {
+                if (doc.exists) {
+                    const userData = doc.data();
+                    document.getElementById('userFullName').textContent =
+                        `Dr. ${userData.fullName || 'User'}`;
+                    document.getElementById('userBranchName').textContent =
+                        `Branch: ${userData.branch || 'Branch'}`;
+                    currentUserBranch = userData.branch || '';
+                    currentUserPermissions = userData.permissions || [];
+                    // Load all patients and filter collected orders
+                    loadAllPatientsAndFilterCollectedOrders();
+                }
+            });
+    }
+
+    // Load all patients and filter for collected orders
+    async function loadAllPatientsAndFilterCollectedOrders() {
+        ordersList.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin"></i> Loading collected orders...</div>';
+        
+        allPatientsForSearch = [];
+        allCollectedOrders = [];
+        
+        try {
+            const partsSnapshot = await db.collection('new_record').get();
+            const patientMap = {};
+            
+            partsSnapshot.forEach(doc => {
+                const data = doc.data();
+                if (Array.isArray(data.patients)) {
+                    data.patients.forEach(patientObj => {
+                        Object.values(patientObj).forEach(p => {
+                            if (p.details && p.details.patient_id) {
+                                const ordersArr = Array.isArray(p.orders) ? p.orders : [];
+                                const patient = {
+                                    ...p.details,
+                                    id: p.details.patient_id,
+                                    orders: ordersArr,
+                                    fullName: [
+                                        p.details.firstName || '',
+                                        p.details.secondName || '',
+                                        p.details.thirdName || ''
+                                    ].join(' ').trim()
+                                };
+                                patientMap[p.details.patient_id] = patient;
+                                
+                                // Filter for collected orders in current branch
+                                ordersArr.forEach(order => {
+                                    if (order.status === 'Collected.html' && order.branch === currentUserBranch) {
+                                        allCollectedOrders.push({
+                                            ...order,
+                                            patientId: p.details.patient_id,
+                                            patientData: patient,
+                                            patient_name: patient.fullName,
+                                            patient_age_years: patient.age_years,
+                                            patient_age_days: patient.age_days
+                                        });
+                                    }
+                                });
+                            }
+                        });
+                    });
+                }
+            });
+            
+            allPatientsForSearch = Object.values(patientMap);
+            
+            // Sort collected orders by date (newest first)
+            allCollectedOrders.sort((a, b) => {
+                const dateA = a.order_date instanceof Date ? a.order_date : 
+                            (a.order_date?.toDate ? a.order_date.toDate() : new Date(a.order_date));
+                const dateB = b.order_date instanceof Date ? b.order_date : 
+                            (b.order_date?.toDate ? b.order_date.toDate() : new Date(b.order_date));
+                return dateB - dateA;
+            });
+            
+            // Populate department dropdown
+            populateDepartmentFilter(allCollectedOrders);
+            
+            updateOrdersList(allCollectedOrders);
+            ordersCount.textContent = `${allCollectedOrders.length} collected order${allCollectedOrders.length !== 1 ? 's' : ''}`;
+            
+        } catch (error) {
+            console.error("Error loading collected orders:", error);
+            ordersList.innerHTML = '<div class="no-orders"><i class="fas fa-exclamation-circle"></i> Error loading orders</div>';
+        }
+    }
+
+    // Populate department dropdown
+    function populateDepartmentFilter(orders) {
+        const departments = new Set();
+        orders.forEach(order => {
+            if (Array.isArray(order.tests)) {
+                order.tests.forEach(test => {
+                    if (test.department) departments.add(test.department);
+                });
+            }
+        });
+        departmentFilter.innerHTML = '<option value="">All Departments</option>';
+        Array.from(departments).sort().forEach(dep => {
+            const opt = document.createElement('option');
+            opt.value = dep;
+            opt.textContent = dep;
+            departmentFilter.appendChild(opt);
+        });
+    }
+
+    // Update the orders list in the UI
+    function updateOrdersList(orders) {
+        if (orders.length === 0) {
+            ordersList.innerHTML = '<div class="no-orders"><i class="fas fa-info-circle"></i> No collected orders found</div>';
+            return;
+        }
+
+        ordersList.innerHTML = '';
+
+        orders.forEach(order => {
+            const orderDate = order.order_date instanceof Date ? order.order_date : 
+                            (order.order_date?.toDate ? order.order_date.toDate() : new Date(order.order_date));
+            const formattedDate = orderDate.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            // Get collection time if available
+            let collectedTime = 'N/A';
+            if (order.collectedTimestamp) {
+                collectedTime = order.collectedTimestamp.toDate().toLocaleTimeString();
+            } else if (order.collected_at) {
+                collectedTime = order.collected_at.toDate().toLocaleTimeString();
+            } else if (Array.isArray(order.tests)) {
+                const timestamps = order.tests
+                    .map(t => t.collectedTimestamp)
+                    .filter(ts => ts && typeof ts.toDate === 'function');
+                if (timestamps.length > 0) {
+                    const earliest = timestamps.reduce((min, ts) =>
+                        ts.toDate() < min.toDate() ? ts : min, timestamps[0]);
+                    collectedTime = earliest.toDate().toLocaleTimeString();
+                }
+            }
+
+            const testCount = Array.isArray(order.tests) ? order.tests.length : 0;
+            const testNames = Array.isArray(order.tests) ?
+                order.tests.map(t => t.test_name).join(', ') : 'No tests available';
+
+            // Prepare age display (years + days if available)
+            let ageDisplay = '';
+            if (order.patient_age_years !== undefined && order.patient_age_years !== null) {
+                ageDisplay = `${order.patient_age_years} yrs`;
+                if (order.patient_age_days !== undefined && order.patient_age_days !== null) {
+                    ageDisplay += ` (${order.patient_age_days} days)`;
+                }
+            } else {
+                ageDisplay = 'N/A';
+            }
+
+            const orderCard = document.createElement('div');
+            orderCard.className = 'order-card';
+            orderCard.dataset.orderId = order.order_id || order.id;
+            orderCard.dataset.patientId = order.patientId;
+
+            orderCard.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="order-date">${formattedDate}</span>
+                        <span class="order-status status-collected">
+                            Collected
+                        </span>
+                    </div>
+                    <div>
+                        <small>${testCount} tests</small>
+                    </div>
+                    <div>
+                        <small>Collected at: ${collectedTime}</small>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <small><strong>Patient:</strong> ${order.patient_name || 'Unknown'}</small>
+                </div>
+                <div class="mt-1">
+                    <small><strong>Age:</strong> ${ageDisplay}</small>
+                </div>
+                <div class="mt-1">
+                    <small class="text-muted">${testNames}</small>
+                </div>
+            `;
+
+            orderCard.addEventListener('click', () => {
+                // Use the same navigation as results.html
+                window.open(`/Recording?orderId=${order.order_id || order.id}&patientId=${order.patientId}`, '_self');
+            });
+
+            ordersList.appendChild(orderCard);
+        });
+    }
+
+ // ...existing code...
+
+function performSearch() {
+    const searchTerm = searchInput.value.trim().toLowerCase();
+    const fromDate = dateFrom.value ? new Date(dateFrom.value) : null;
+    const toDate = dateTo.value ? new Date(dateTo.value + "T23:59:59") : null;
+    const fromTime = timeFrom.value;
+    const toTime = timeTo.value;
+    const department = departmentFilter.value;
+
+    const filteredOrders = allCollectedOrders.filter(order => {
+        // Search term filter
+        let matchesSearch = true;
+        if (searchTerm) {
+            matchesSearch =
+                ((order.order_id || order.id) && (order.order_id || order.id).toLowerCase().includes(searchTerm)) ||
+                (order.patient_name && order.patient_name.toLowerCase().includes(searchTerm)) ||
+                (order.patientId && order.patientId.toLowerCase().includes(searchTerm)) ||
+                (order.tests && order.tests.some(test =>
+                    test.test_name && test.test_name.toLowerCase().includes(searchTerm)
+                ));
+        }
+
+        // Date filter
+        let matchesDate = true;
+        const orderDate = order.order_date instanceof Date
+            ? order.order_date
+            : (order.order_date?.toDate ? order.order_date.toDate() : new Date(order.order_date));
+        if (fromDate && orderDate < fromDate) matchesDate = false;
+        if (toDate && orderDate > toDate) matchesDate = false;
+
+        // Time filter (use only orderDate time)
+        let matchesTime = true;
+        if ((fromTime || toTime) && orderDate instanceof Date) {
+            const orderTime = orderDate.toTimeString().slice(0, 5); // "HH:MM"
+            if (fromTime && orderTime < fromTime) matchesTime = false;
+            if (toTime && orderTime > toTime) matchesTime = false;
+        }
+
+        // Department filter (any test in order matches)
+        let matchesDepartment = true;
+        if (department) {
+            matchesDepartment = order.tests && order.tests.some(test => test.department === department);
+        }
+
+        return matchesSearch && matchesDate && matchesTime && matchesDepartment;
+    });
+
+    updateOrdersList(filteredOrders);
+}
+
+// ...existing code...
+    // Event listeners
+    searchBtn.addEventListener('click', performSearch);
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            performSearch();
+        }
+    });
+    dateFrom.addEventListener('change', performSearch);
+    dateTo.addEventListener('change', performSearch);
+    timeFrom.addEventListener('change', performSearch);
+    timeTo.addEventListener('change', performSearch);
+    departmentFilter.addEventListener('change', performSearch);
+
+    // Refresh button functionality (optional)
+    function refreshCollectedOrders() {
+        loadAllPatientsAndFilterCollectedOrders();
+        newOrdersBadge.style.display = 'none';
+    }
+
+</script>
+</body>
+
+</html>
+
+
+
+
+
+
+
